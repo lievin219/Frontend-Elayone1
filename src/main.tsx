@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles.css';
 import './styles/black-redesign.css';
+import './styles/components.css';
+import './styles/calendar.css';
+import './styles/home.css';
+import './styles/admin.css';
+import './styles/pages.css';
 
 const root = document.getElementById('root');
 

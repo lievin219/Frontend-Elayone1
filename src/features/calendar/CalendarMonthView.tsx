@@ -1,5 +1,3 @@
-import { Box, Label } from '../../components/WebUI';
-import { styles } from '../../theme';
 import type { Rehearsal } from '../../types';
 import { CalendarDayGrid } from './CalendarDayGrid';
 import { CalendarMonthControls } from './CalendarMonthControls';
@@ -13,15 +11,21 @@ type CalendarMonthViewProps = {
   onToday: () => void;
 };
 
+const legend = [
+  { key: 'service', label: 'Service' },
+  { key: 'rehearsal', label: 'Rehearsal' },
+  { key: 'worship-night', label: 'Worship night' },
+  { key: 'special-event', label: 'Special' },
+];
+
 export function CalendarMonthView(props: CalendarMonthViewProps) {
   return (
-    <Box className="calendar-card" style={[styles.calendarCard, styles.calendarDarkCard]}>
-      <CalendarMonthControls date={props.date} onShift={props.onShift} onToday={props.onToday} />
+    <section className="cal-month" aria-label="Month view">
+      <CalendarMonthControls date={props.date} eventCount={props.events.length} onShift={props.onShift} onToday={props.onToday} />
       <CalendarDayGrid date={props.date} selectedDay={props.selectedDay} events={props.events} onSelectDay={props.onSelectDay} />
-      <Box style={[styles.calendarKey, styles.calendarDarkKey]}>
-        <Box style={[styles.calendarEventDot, styles.calendarDarkEventDot]} />
-        <Label style={[styles.calendarKeyText, styles.calendarDarkKeyText]}>{props.events.length} events this month</Label>
-      </Box>
-    </Box>
+      <footer className="cal-legend">
+        {legend.map((item) => <span key={item.key} className="cal-legend-item" data-type={item.key}><i aria-hidden="true" />{item.label}</span>)}
+      </footer>
+    </section>
   );
 }

@@ -1,7 +1,6 @@
-import { Box, Label } from '../components/WebUI';
+import { Box } from '../components/WebUI';
 import type { MinistryTeam, Role } from '../api';
 import type { MinistryAvailability } from '../types';
-import { styles } from '../theme';
 import { ProfileAttendance } from './profile/ProfileAttendance';
 import { ProfileOverview } from './profile/ProfileOverview';
 import { ProfilePasswordForm } from './profile/ProfilePasswordForm';
@@ -19,9 +18,13 @@ type ProfileProps = {
 export function Profile({ memberName, email, role, team, availability, memberUserId }: ProfileProps) {
   return (
     <Box className="profile-page">
-      <Label className="responsive-eyebrow" style={styles.pageEyebrow}>ELAYONE / PROFILE</Label>
-      <Label className="responsive-page-title" style={styles.pageTitle}>Your profile</Label>
-      <Label className="responsive-body-copy" style={styles.pageCaption}>Your account, team, and attendance.</Label>
+      <header className="page-header">
+        <div>
+          <span className="ely-eyebrow">Elayone · Profile</span>
+          <h1 className="ely-title">Your profile</h1>
+          <p className="ely-subtitle">Your account, team and attendance at a glance.</p>
+        </div>
+      </header>
       <ProfileOverview
         memberName={memberName}
         email={email}

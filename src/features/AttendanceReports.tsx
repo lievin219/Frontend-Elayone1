@@ -41,16 +41,17 @@ export function AttendanceReportScreen({ canManage }: { canManage: boolean }) {
 
   return (
     <Box className="report-dashboard">
-      <Box className="report-hero" style={styles.reportHeadingRow}>
-        <Box style={{ flex: 1 }}>
-          <Label className="report-hero-kicker" style={styles.pageEyebrow}>ELAYONE / REPORTS</Label>
-          <Label className="report-hero-title" style={styles.pageTitle}>{canManage ? 'Ministry reports' : 'My attendance'}</Label>
-          <Label className="report-hero-caption">{canManage ? 'See who has replied to each event.' : 'See your replies for each event.'}</Label>
-        </Box>
-        <ActionButton className="report-refresh" style={styles.reportRefresh} onPress={() => setReloadKey((current) => current + 1)} accessibilityLabel="Refresh attendance report">
-          <Icon name="refresh-outline" size={19} color={COLORS.ink} />
-        </ActionButton>
-      </Box>
+      <header className="page-header">
+        <div>
+          <span className="ely-eyebrow">Elayone · Reports</span>
+          <h1 className="ely-title">{canManage ? 'Ministry reports' : 'My attendance'}</h1>
+          <p className="ely-subtitle">{canManage ? 'See who has replied to each event, and who still needs a nudge.' : 'See how you have replied to each event.'}</p>
+        </div>
+        <button type="button" className="ely-btn ely-btn-ghost" onClick={() => setReloadKey((current) => current + 1)} aria-label="Refresh attendance report">
+          <Icon name="refresh-outline" size={16} />
+          <span>Refresh</span>
+        </button>
+      </header>
 
       {loading ? <Box className="report-loading" style={styles.reportLoading}><Spinner color={COLORS.ink} /><Label className="report-hint" style={styles.reportHint}>Loading attendance report…</Label></Box> : error ? (
       <Box className="report-error" style={styles.reportError}><Label style={styles.reportErrorText}>{error}</Label><ActionButton onPress={() => setReloadKey((current) => current + 1)}><Label style={styles.reportRetry}>Try again</Label></ActionButton></Box>

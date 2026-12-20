@@ -1,33 +1,31 @@
-import { Box, Label } from '../../components/WebUI';
-import { styles } from '../../theme';
+import { Icon } from '../../components/WebUI';
 import type { CalendarEventCardProps } from './calendarTypes';
 import { responseLabels } from '../../types';
+import { eventTypeLabel, formatTimeRange } from './calendarDateUtils';
 
-const responseStyles = {
-  YES: styles.reportPillYes,
-  MAYBE: styles.reportPillMaybe,
-  NO: styles.reportPillNo,
-  PENDING: styles.reportPillPending,
-};
-
-export function CalendarEventHeader({ event, response }: Pick<CalendarEventCardProps, 'event' | 'response'>) {
+export function CalendarEventHeader({ event, response, canManage }: Pick<CalendarEventCardProps, 'event' | 'response' | 'canManage'>) {
   const start = new Date(event.startsAt);
-  const end = new Date(event.endsAt);
+  const responseText = response === 'PENDING' && event.invitationOnly ? 'Awaiting response' : responseLabels[response];
   return (
-    <Box style={styles.calendarEventCardTop}>
-      <Box style={[styles.calendarDateBadge, styles.calendarDarkDateBadge]}>
-        <Label className="calendar-date-caption" style={[styles.calendarDateDay, styles.calendarDarkDateText]}>{start.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase()}</Label>
-        <Label style={[styles.calendarDateNumber, styles.calendarDarkDateText]}>{start.getDate()}</Label>
-        <Label className="calendar-date-caption" style={[styles.calendarDateMonth, styles.calendarDarkDateText]}>{start.toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}</Label>
-      </Box>
-      <Box style={{ flex: 1 }}>
-        <Label style={[styles.calendarEventTitle, styles.calendarDarkEventTitle]}>{event.title}</Label>
-        <Label className="calendar-event-meta" style={[styles.calendarEventMeta, styles.calendarDarkEventMeta]}>{start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}–{end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {event.location}</Label>
-        <Label style={[styles.calendarEventType, styles.calendarDarkEventType]}>{(event.eventTypeName ?? event.eventType ?? 'REHEARSAL').replace('_', ' ')} · {event.invitationOnly ? 'PERSONAL INVITE' : 'WHOLE MINISTRY'}</Label>
-      </Box>
-      <Box style={[styles.reportPill, responseStyles[response]]}>
-        <Label style={styles.reportPillText}>{response === 'PENDING' && event.invitationOnly ? 'Awaiting response' : responseLabels[response]}</Label>
-      </Box>
-    </Box>
+    <header className="cal-event-head">
+      <div className="cal-event-date" aria-hidden="true">
+        <span>{start.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+        <strong>{start.getDate()}</strong>
+        <span>{start.toLocaleDateString(undefined, { month: 'short' })}</span>
+      </div>
+      <div className="cal-event-info">
+        <div className="cal-event-tags">
+          <span className="cal-type-tag"><i aria-hidden="true" />{eventTypeLabel(event)}</span>
+          <span className="cal-scope">{event.invitationOnly ? 'Personal invite' : 'Whole ministry'}</span>
+          {(event.recurrenceTotal ?? 1) > 1 && <span className="cal-scope">{event.recurrenceIndex} of {event.recurrenceTotal}</span>}
+        </div>
+        <h3 className="cal-event-title">{event.title}</h3>
+        <p className="cal-event-meta">
+          <span><Icon name="time-outline" size={14} />{formatTimeRange(event)}</span>
+          <span><Icon name="location-outline" size={14} />{event.location}</span>
+        </p>
+      </div>
+      {!canManage && <span className={`cal-response-pill is-${response.toLowerCase()}`}>{responseText}</span>}
+    </header>
   );
 }

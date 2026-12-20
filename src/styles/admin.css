@@ -1,0 +1,596 @@
+/* Admin (features/admin): tabbed sections, compact member directory. */
+
+#root .adm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-bottom: 32px;
+}
+
+#root .adm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+#root .adm-access {
+  display: inline-flex;
+  max-width: 340px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--ely-border);
+  border-radius: var(--ely-radius);
+  color: var(--ely-text-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#root .adm-access strong {
+  display: block;
+  color: var(--ely-text);
+  font-weight: 650;
+}
+
+#root .adm-access svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--ely-text-2);
+  stroke: var(--ely-text-2);
+}
+
+/* ---------- Tabs ---------------------------------------------------------- */
+
+#root .adm-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px;
+  border: 1px solid var(--ely-border);
+  border-radius: 999px;
+  background: var(--ely-bg-raised);
+  scrollbar-width: none;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+#root .adm-tab {
+  display: inline-flex;
+  min-height: 38px !important;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ely-text-2) !important;
+  filter: none !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#root .adm-tab span,
+#root .adm-tab svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+#root .adm-tab em {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ely-text-2);
+  font-size: 11px;
+  font-style: normal;
+}
+
+#root .adm-tab:hover:not(:disabled) {
+  color: var(--ely-text) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+#root .ministry-background .adm-tab.is-active,
+#root .ministry-background .adm-tab[aria-selected="true"] {
+  background: var(--ely-accent) !important;
+  color: var(--ely-on-accent) !important;
+}
+
+#root .ministry-background .adm-tab[aria-selected="true"] span,
+#root .ministry-background .adm-tab[aria-selected="true"] svg {
+  color: var(--ely-on-accent) !important;
+  stroke: var(--ely-on-accent) !important;
+}
+
+#root .adm-tab.is-active em {
+  background: rgba(0, 0, 0, 0.12);
+  color: var(--ely-on-accent);
+}
+
+/* ---------- Panels -------------------------------------------------------- */
+
+#root .adm-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 18px;
+  align-items: start;
+}
+
+#root .adm-panel-events {
+  grid-template-columns: minmax(0, 860px);
+}
+
+#root .adm-aside {
+  position: sticky;
+  top: 16px;
+}
+
+/* Legacy AdminForm cards, restyled to match. */
+#root .adm .admin-form {
+  margin: 0 !important;
+  padding: 22px !important;
+  border: 1px solid var(--ely-border) !important;
+  border-radius: var(--ely-radius-lg) !important;
+  background: var(--ely-bg-raised) !important;
+  box-shadow: none !important;
+}
+
+#root .adm .admin-form .responsive-section-title {
+  font-family: var(--ely-font-display) !important;
+  font-size: 22px !important;
+  font-weight: 400 !important;
+}
+
+#root .adm .admin-form > div:first-child > div:first-child {
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+}
+
+#root .adm .admin-form button:not(.ely-btn):not(.ely-icon-btn):not(.adm-action) {
+  border-radius: 12px !important;
+}
+
+#root .adm-list-row {
+  padding: 12px 0 !important;
+  border-bottom: 1px solid var(--ely-border) !important;
+  background: transparent !important;
+}
+
+#root .adm-list-row:last-child {
+  border-bottom: 0 !important;
+}
+
+/* ---------- Directory card ----------------------------------------------- */
+
+#root .adm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--ely-border);
+  border-radius: var(--ely-radius-lg);
+  background: var(--ely-bg-raised);
+}
+
+#root .adm-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#root .adm-card-title {
+  margin: 4px 0 0;
+  color: var(--ely-text);
+  font-family: var(--ely-font-display);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+#root .adm-card-title span {
+  color: var(--ely-text-3);
+}
+
+#root .adm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+#root .adm-search {
+  display: flex;
+  min-width: 220px;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ely-border-strong);
+  border-radius: 999px;
+  background: var(--ely-bg);
+  color: var(--ely-text-3);
+}
+
+#root .adm-search:focus-within {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+#root .adm-search input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--ely-text) !important;
+  font-size: 13px;
+}
+
+#root .adm-search-clear {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  min-height: 24px !important;
+  place-items: center;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+#root .adm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#root .adm-filter {
+  display: inline-flex;
+  min-height: 34px !important;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px !important;
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ely-text-2) !important;
+  filter: none !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#root .adm-filter em {
+  color: var(--ely-text-3);
+  font-style: normal;
+}
+
+#root .adm-filter.is-active {
+  border-color: var(--ely-accent) !important;
+  background: var(--ely-accent) !important;
+  color: var(--ely-on-accent) !important;
+}
+
+#root .adm-filter.is-active em {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+#root .adm-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--ely-border-strong);
+  border-radius: var(--ely-radius);
+  color: var(--ely-text-3);
+  font-size: 13px;
+}
+
+/* ---------- Person rows --------------------------------------------------- */
+
+#root .adm-people {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ely-border);
+  border-radius: var(--ely-radius);
+  overflow: hidden;
+  list-style: none;
+}
+
+#root .adm-person {
+  border-bottom: 1px solid var(--ely-border);
+  background: var(--ely-surface);
+  transition: background-color 140ms var(--ely-ease);
+}
+
+#root .adm-person:last-child {
+  border-bottom: 0;
+}
+
+#root .adm-person:hover,
+#root .adm-person.is-expanded {
+  background: var(--ely-surface-2);
+}
+
+#root .adm-person-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px;
+}
+
+/* Actions sit on a second line under the name so names never get truncated. */
+#root .adm-person-actions {
+  grid-column: 2 / -1;
+}
+
+#root .adm-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--ely-border-strong);
+  border-radius: 50%;
+  background: var(--ely-surface-3);
+  color: var(--ely-text-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#root .adm-person.is-admin .adm-avatar {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: var(--ely-accent);
+  color: var(--ely-on-accent);
+}
+
+#root .adm-person.is-leader .adm-avatar {
+  border-color: rgba(216, 180, 106, 0.6);
+  color: var(--ely-maybe);
+}
+
+#root .adm-person-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#root .adm-person-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--ely-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+#root .adm-person-name > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#root .adm-person-email {
+  overflow: hidden;
+  color: var(--ely-text-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#root .adm-role {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--ely-border-strong);
+  border-radius: 999px;
+  color: var(--ely-text-3);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+#root .adm-role.is-admin { border-color: rgba(255, 255, 255, 0.55); color: var(--ely-text); }
+#root .adm-role.is-leader { border-color: rgba(216, 180, 106, 0.45); color: var(--ely-maybe); }
+
+#root .adm-team {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--ely-border);
+  border-radius: 999px;
+  background: var(--ely-bg);
+}
+
+#root .adm-team-btn {
+  display: inline-flex;
+  min-height: 28px !important;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ely-text-3) !important;
+  filter: none !important;
+  font-size: 11px;
+  font-weight: 650;
+  opacity: 1 !important;
+}
+
+#root .adm-team-btn span,
+#root .adm-team-btn svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+#root .adm-team-btn:hover:not(:disabled) {
+  color: var(--ely-text) !important;
+}
+
+#root .ministry-background .adm-team-btn.is-active,
+#root .ministry-background .adm-team-btn[aria-checked="true"] {
+  background: var(--ely-surface-3) !important;
+  color: var(--ely-text) !important;
+  cursor: default;
+}
+
+#root .ministry-background .adm-team-btn[aria-checked="true"] span,
+#root .ministry-background .adm-team-btn[aria-checked="true"] svg {
+  color: var(--ely-text) !important;
+  stroke: var(--ely-text) !important;
+}
+
+#root .adm-person-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+#root .adm-action {
+  display: inline-flex;
+  min-height: 32px !important;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px !important;
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ely-text-2) !important;
+  filter: none !important;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#root .adm-action span,
+#root .adm-action svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+#root .adm-action:hover:not(:disabled),
+#root .adm-action.is-on {
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--ely-text) !important;
+}
+
+#root .adm-action.is-danger {
+  width: 32px;
+  justify-content: center;
+  padding: 0 !important;
+  color: var(--ely-no) !important;
+  border-color: rgba(217, 128, 128, 0.3) !important;
+}
+
+#root .adm-action.is-danger:hover:not(:disabled) {
+  background: rgba(217, 128, 128, 0.12) !important;
+  color: var(--ely-no) !important;
+}
+
+#root .adm-reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 14px 66px;
+  padding: 10px 12px;
+  border: 1px solid var(--ely-border-strong);
+  border-radius: var(--ely-radius);
+  background: var(--ely-bg);
+}
+
+#root .adm-reset > svg {
+  color: var(--ely-maybe);
+  stroke: var(--ely-maybe);
+}
+
+#root .adm-reset input {
+  min-width: 180px;
+  flex: 1;
+  height: 34px;
+  padding: 0 8px !important;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--ely-text) !important;
+  font-size: 13px;
+}
+
+/* ---------- Responsive ---------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  #root .adm-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #root .adm-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  #root .adm-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: stretch;
+    border-radius: 16px;
+  }
+
+  #root .adm-tab {
+    justify-content: center;
+  }
+
+  #root .adm-tab {
+    padding: 0 12px !important;
+  }
+
+  #root .adm-card,
+  #root .adm .admin-form {
+    padding: 16px !important;
+  }
+
+  #root .adm-person-main {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+
+  #root .adm-team,
+  #root .adm-person-actions {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  #root .adm-reset {
+    margin-left: 14px;
+  }
+}
+
+/* Song / member pickers in the event form */
+#root .ely-picker { background: var(--ely-bg-raised) !important; border: 1px solid var(--ely-border, #222) !important; border-radius: 14px !important; padding: 12px !important; gap: 6px; max-height: 360px; overflow-y: auto; }
+#root .ely-pick-row { flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 12px !important; text-align: left !important; min-height: 48px !important; padding: 8px 12px !important; margin: 0 !important; background: transparent !important; border: 1px solid transparent !important; border-radius: 10px !important; box-shadow: none !important; color: var(--ely-text) !important; }
+#root .ely-pick-row:hover { background: var(--ely-surface-2) !important; }
+#root .ely-pick-row.is-selected { background: var(--ely-surface-2) !important; border-color: var(--ely-border-strong, #333) !important; }
+#root .ely-pick-row * { text-align: left !important; align-items: flex-start !important; }
+#root .ely-pick-row .ely-pick-row, #root .ely-pick-row > svg { flex: none; }

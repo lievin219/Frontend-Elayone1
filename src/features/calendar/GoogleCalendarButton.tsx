@@ -34,9 +34,13 @@ export function GoogleCalendarButton({ event }: GoogleCalendarButtonProps) {
     }
   }
 
+  // Without a Google client ID the button can never work, so don't show it.
+  if (!isGoogleCalendarConfigured) return null;
+
   return (
-    <Box style={{ alignItems: 'flex-start' }}>
+    <Box className="cal-google" style={{ alignItems: 'flex-start' }}>
       <ActionButton
+        className="ely-btn ely-btn-ghost ely-btn-sm"
         style={[styles.calendarGoogleAction, added && styles.calendarGoogleActionAdded]}
         onPress={() => void addToCalendar()}
         disabled={!ready || adding || added || !isGoogleCalendarConfigured}
