@@ -1,3 +1,6 @@
+// Response colours, kept in step with --ely-yes/maybe/no/pending in styles/black-redesign.css.
+export const RESPONSE_COLORS = { YES: '#7fbf98', MAYBE: '#d8b46a', NO: '#d98080', PENDING: '#4a4a4a' } as const;
+
 export const COLORS = { ink: '#f5f5f5', muted: '#a3a3a3', line: '#333333', paper: '#080808', white: '#161616', olive: '#dedede', clay: '#b5b5b5' };
 
 export const styles = {
@@ -154,8 +157,8 @@ export const styles = {
   calendarDarkSectionTitle: { color: '#ffffff', fontFamily: 'Georgia', fontSize: 19 },
   calendarDarkSectionMeta: { color: '#b7b7b7', fontSize: 9, fontWeight: '700' },
   calendarDarkResponseHeader: { backgroundColor: '#171717', borderWidth: 1, borderColor: '#303030', borderRadius: 5, paddingLeft: 10 },
-  calendarDarkRefreshButton: { backgroundColor: '#ffffff', borderColor: '#ffffff' },
-  calendarDarkAddButton: { backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#ffffff' },
+  calendarDarkRefreshButton: { backgroundColor: '#0d0d0d', borderColor: 'rgba(255, 255, 255, 0.16)' },
+  calendarDarkAddButton: { backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#ffffff', borderRadius: 12 },
   calendarDarkAddButtonText: { color: '#111111', fontSize: 11, fontWeight: '800' },
   calendarDarkCreateForm: { backgroundColor: '#171717', borderColor: '#383838' },
   calendarDarkCreateTitle: { color: '#ffffff' },

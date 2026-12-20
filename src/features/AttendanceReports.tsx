@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 
 import { Icon } from '../components/WebUI';
 import { AttendanceReport, AttendanceResponseStatus, getAttendanceReport } from '../api';
-import { COLORS, styles } from '../theme';
+import { COLORS, RESPONSE_COLORS, styles } from '../theme';
 
 import { responseLabels } from '../types';
 import { getTeamName } from './ministryLabels';
@@ -48,7 +48,7 @@ export function AttendanceReportScreen({ canManage }: { canManage: boolean }) {
           <Label className="report-hero-caption">{canManage ? 'See who has replied to each event.' : 'See your replies for each event.'}</Label>
         </Box>
         <ActionButton className="report-refresh" style={styles.reportRefresh} onPress={() => setReloadKey((current) => current + 1)} accessibilityLabel="Refresh attendance report">
-          <Icon name="refresh-outline" size={19} color="#7dc6c1" />
+          <Icon name="refresh-outline" size={19} color={COLORS.ink} />
         </ActionButton>
       </Box>
 
@@ -84,10 +84,10 @@ export function AttendanceReportScreen({ canManage }: { canManage: boolean }) {
             </Box>
             {statusCounts && <StatusDistribution counts={statusCounts} />}
             <Box className="report-legend" style={styles.reportLegend}>
-              <ReportLegend color="#69c5a8" label={`Available ${summary.yes}`} />
-              <ReportLegend color="#82aee0" label={`Maybe ${summary.maybe}`} />
-              <ReportLegend color="#aa9be0" label={`Unavailable ${summary.no}`} />
-              <ReportLegend color="#718492" label={`No response ${summary.pending}`} />
+              <ReportLegend color={RESPONSE_COLORS.YES} label={`Available ${summary.yes}`} />
+              <ReportLegend color={RESPONSE_COLORS.MAYBE} label={`Maybe ${summary.maybe}`} />
+              <ReportLegend color={RESPONSE_COLORS.NO} label={`Unavailable ${summary.no}`} />
+              <ReportLegend color={RESPONSE_COLORS.PENDING} label={`No response ${summary.pending}`} />
             </Box>
           </Box>
 
@@ -156,7 +156,7 @@ export function ReportMetric({ value, label }: { value: string; label: string })
 export function StatusDistribution({ counts }: { counts: Record<AttendanceResponseStatus, number> }) {
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
   const segments: Array<{ key: AttendanceResponseStatus; color: string }> = [
-    { key: 'YES', color: '#69c5a8' }, { key: 'MAYBE', color: '#82aee0' }, { key: 'NO', color: '#aa9be0' }, { key: 'PENDING', color: '#718492' },
+    { key: 'YES', color: RESPONSE_COLORS.YES }, { key: 'MAYBE', color: RESPONSE_COLORS.MAYBE }, { key: 'NO', color: RESPONSE_COLORS.NO }, { key: 'PENDING', color: RESPONSE_COLORS.PENDING },
   ];
   return <Box className="report-distribution" style={styles.reportBar}>{segments.map(({ key, color }) => <Box key={key} className={`report-segment report-segment-${key.toLowerCase()}`} style={{ width: `${total ? (counts[key] / total) * 100 : 0}%`, height: '100%', backgroundColor: color }} />)}</Box>;
 }
