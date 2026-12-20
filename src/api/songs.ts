@@ -22,7 +22,7 @@ export async function createSong(choirId: string, data: { title: string; key?: s
     if (data.status) form.append('status', data.status);
     if (data.notes) form.append('notes', data.notes);
     form.append('media', data.media, data.media.name);
-    return request<SongRecord>(`/api/choirs/${choirId}/songs`, { method: 'POST', headers, body: form });
+    return request<SongRecord>(`/api/choirs/${choirId}/songs`, { method: 'POST', headers, body: form, timeoutMs: 5 * 60_000 });
   }
   return request<SongRecord>(`/api/choirs/${choirId}/songs`, { method: 'POST', headers, body: JSON.stringify(data) });
 }

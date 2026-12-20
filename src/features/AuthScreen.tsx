@@ -1,5 +1,5 @@
 import { Spinner, Box, Image, ScrollArea, Label, ActionButton, useViewportSize } from '../components/WebUI';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 
 import { Icon } from '../components/WebUI';
@@ -16,8 +16,21 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Ses
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  // If the server is slow (e.g. waking from sleep), say so instead of spinning silently.
+  useEffect(() => {
+    if (!busy) return void setSlow(false);
+    const timer = window.setTimeout(() => setSlow(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [busy]);
 
   async function submit() {
+    if (busy) return;
+    if (!email.trim() || !password) {
+      setError('Enter your email address and password to sign in.');
+      return;
+    }
     setError('');
     setBusy(true);
     try {
@@ -67,12 +80,17 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Ses
           <Box style={styles.authRule} />
           <Label className="responsive-page-title auth-title" style={styles.authTitle}>Welcome back.</Label>
           <Label className="responsive-body-copy auth-caption" style={styles.authCaption}>Sign in to see your team’s updates and events.</Label>
-          <Field label="EMAIL ADDRESS" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
-          <Field label="PASSWORD" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry />
-          {error ? <Label style={styles.authError}>{error}</Label> : null}
-          <ActionButton className="auth-button" style={styles.authButton} onPress={submit} disabled={busy}>
-            {busy ? <Spinner color={COLORS.white} /> : <><Label style={styles.authButtonText}>Sign in</Label><Icon name="arrow-forward" size={17} color={COLORS.white} /></>}
+          <Box onKeyDown={(event) => { if (event.key === 'Enter') void submit(); }}>
+            <Field label="EMAIL ADDRESS" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" disabled={busy} />
+            <Field label="PASSWORD" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry autoComplete="current-password" disabled={busy} />
+          </Box>
+          {error ? <Box className="auth-message auth-message-error" accessibilityRole="alert"><Icon name="information-circle-outline" size={16} /><Label>{error}</Label></Box> : null}
+          <ActionButton className={`auth-button${busy ? ' is-busy' : ''}`} style={styles.authButton} onPress={submit} disabled={busy} accessibilityState={{ disabled: busy }}>
+            {busy
+              ? <><Spinner size="small" color="#111111" /><Label style={styles.authButtonText}>Signing in…</Label></>
+              : <><Label style={styles.authButtonText}>Sign in</Label><Icon name="arrow-forward" size={17} color="#111111" /></>}
           </ActionButton>
+          {busy && slow ? <Box className="auth-message auth-message-info" aria-live="polite"><Icon name="time-outline" size={16} /><Label>The server is waking up — this can take up to a minute on the first sign-in. Please keep this page open.</Label></Box> : null}
           <Label className="auth-account-help" style={styles.authAccountHelp}>Need an account or password reset? Please contact your ministry administrator.</Label>
         </Box>
       </ScrollArea>

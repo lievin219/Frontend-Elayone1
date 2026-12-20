@@ -746,3 +746,63 @@ body {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
 }
+
+/* ---------- Loading + sign-in feedback ---------------------------------- */
+
+/* A simple ring spinner (replaces the rotating "activity" glyph). */
+#root .loading-spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.9;
+  animation: ely-spin 0.7s linear infinite;
+}
+
+@keyframes ely-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Keep the busy sign-in button readable instead of greyed out. */
+#root .auth-button.is-busy,
+#root .auth-button:disabled {
+  opacity: 1 !important;
+  background: #e6e6e6 !important;
+  cursor: progress !important;
+}
+
+#root .auth-message {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  border: 1px solid var(--ely-border-strong);
+  border-radius: 10px;
+  margin: 2px 0 14px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+#root .auth-message svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+#root .auth-message-error {
+  border-color: rgba(217, 128, 128, 0.4);
+  background: rgba(217, 128, 128, 0.08);
+  color: #f0b4b4;
+}
+
+#root .auth-message-info {
+  margin: 14px 0 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ely-text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .loading-spinner {
+    animation-duration: 1.6s;
+  }
+}

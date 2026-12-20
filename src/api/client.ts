@@ -50,22 +50,38 @@ export async function authHeaders(): Promise<HeadersInit> {
   return session ? { Authorization: `Bearer ${session.token}` } : {};
 }
 
-export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
+
+export class RequestTimeoutError extends Error {
+  constructor(seconds: number) {
+    super(`The server did not respond within ${seconds} seconds. It may be starting up or temporarily unavailable — please try again in a moment.`);
+    this.name = 'RequestTimeoutError';
+  }
+}
+
+export async function request<T>(path: string, options: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
+  const { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, ...fetchOptions } = options;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   try {
-    const headers = new Headers(options.headers ?? {});
-    if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    const headers = new Headers(fetchOptions.headers ?? {});
+    if (!(fetchOptions.body instanceof FormData) && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
     response = await fetch(`${API_URL}${path}`, {
-      ...options,
+      ...fetchOptions,
       headers,
+      signal: controller.signal,
     });
   } catch {
+    window.clearTimeout(timer);
+    if (controller.signal.aborted) throw new RequestTimeoutError(Math.round(timeoutMs / 1000));
     throw new Error(`Cannot reach the API at ${API_URL}. Make sure it is running, allows this frontend through CORS, and is reachable from this device. Configure its address with VITE_API_URL in the frontend .env file, then restart Vite.`);
   }
+  window.clearTimeout(timer);
   const body = await response.json().catch(() => ({}));
-  if (response.status === 401 && new Headers(options.headers).has('Authorization')) {
+  if (response.status === 401 && new Headers(fetchOptions.headers).has('Authorization')) {
     await signOut();
     window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
   }
