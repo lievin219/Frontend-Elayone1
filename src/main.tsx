@@ -8,6 +8,7 @@ import './styles/calendar.css';
 import './styles/home.css';
 import './styles/admin.css';
 import './styles/pages.css';
+import './styles/white-accents.css';
 
 const root = document.getElementById('root');
 

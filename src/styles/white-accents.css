@@ -1,0 +1,146 @@
+/*
+ * White accents: black stays the canvas, white marks what matters most.
+ * Loaded last. Rules used:
+ *   - One white "paper" surface per page at most (the Next up spotlight).
+ *   - White marks the current place: active nav item, selected day, active tab.
+ *   - Small white tiles (avatars, stat icons, date block numbers) tie it together.
+ */
+
+#root {
+  --paper: #f7f7f5;
+  --paper-2: #ecece8;
+  --ink: #0a0a0a;
+  --ink-2: #3d3d3d;
+  --ink-3: #6e6e6e;
+  --paper-border: rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- Next up spotlight: white paper card ------------------------- */
+
+#root .cal-next {
+  border-color: var(--paper) !important;
+  background: var(--paper) !important;
+  box-shadow: 0 30px 60px -30px rgba(255, 255, 255, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.6) !important;
+  color: var(--ink);
+  /* Type colours darkened so they still read on white */
+}
+#root .cal-next[data-type="service"] { --type: #111111; }
+#root .cal-next[data-type="rehearsal"] { --type: #6b6b6b; }
+#root .cal-next[data-type="worship-night"] { --type: #a3741a; }
+#root .cal-next[data-type="special-event"] { --type: #2f6596; }
+#root .cal-next[data-type="custom"] { --type: #6a4fa3; }
+
+#root .cal-next::before { display: none; }
+
+#root .cal-next .ely-eyebrow,
+#root .cal-next-weekday,
+#root .cal-next-facts svg { color: var(--ink-3) !important; stroke: var(--ink-3) !important; }
+
+#root .cal-next-title { color: var(--ink) !important; }
+#root .cal-next-meta,
+#root .cal-next-facts li { color: var(--ink-2) !important; }
+
+/* Date block becomes a black tile inside the white card */
+#root .cal-next-date {
+  border-color: var(--ink) !important;
+  background: var(--ink) !important;
+}
+#root .cal-next-day { color: #fff !important; }
+#root .cal-next-weekday { color: rgba(255, 255, 255, 0.6) !important; }
+#root .cal-next-month { color: #fff !important; opacity: 0.75; }
+
+#root .cal-next .cal-chip-countdown { background: var(--ink) !important; color: #fff !important; }
+#root .cal-next .cal-type-tag,
+#root .cal-next .cal-type-tag * { color: var(--ink-2) !important; }
+
+/* Buttons inside the white card flip to black */
+#root .cal-next .ely-btn-primary {
+  border-color: var(--ink) !important;
+  background: var(--ink) !important;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6) !important;
+}
+#root .cal-next .ely-btn-primary span,
+#root .cal-next .ely-btn-primary svg { color: #fff !important; stroke: #fff !important; }
+#root .cal-next .ely-btn-primary:hover:not(:disabled) { background: #262626 !important; }
+
+#root .cal-next .ely-btn-ghost,
+#root .cal-next button:not(.ely-btn-primary) {
+  border-color: rgba(0, 0, 0, 0.18) !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+#root .cal-next button:not(.ely-btn-primary) span,
+#root .cal-next button:not(.ely-btn-primary) svg { color: var(--ink) !important; stroke: var(--ink) !important; }
+
+/* Response pill: darker tones for white */
+#root .cal-next .cal-response-pill { border-color: var(--paper-border); color: var(--ink); background: #fff; }
+#root .cal-next .cal-response-pill.is-yes { color: #2c7a4b; border-color: rgba(44, 122, 75, 0.35); }
+#root .cal-next .cal-response-pill.is-maybe { color: #93670f; border-color: rgba(147, 103, 15, 0.35); }
+#root .cal-next .cal-response-pill.is-no { color: #ad3b3b; border-color: rgba(173, 59, 59, 0.35); }
+
+#root .cal-next-empty-icon { border-color: var(--paper-border) !important; color: var(--ink-2) !important; }
+#root .cal-next-empty .cal-next-meta { color: var(--ink-3) !important; }
+
+/* ---------- Navigation: current page is a white pill -------------------- */
+
+#root .ministry-sidebar button[aria-selected="true"] {
+  border-color: var(--paper) !important;
+  background-color: var(--paper) !important;
+  box-shadow: 0 8px 22px -12px rgba(255, 255, 255, 0.35) !important;
+}
+#root .ministry-sidebar button[aria-selected="true"] svg { color: var(--ink) !important; stroke: var(--ink) !important; }
+#root .ministry-sidebar button[aria-selected="true"] span { color: var(--ink) !important; font-weight: 700 !important; }
+#root .ministry-sidebar button[aria-selected="true"]:hover:not(:disabled) { background-color: #fff !important; }
+
+/* ---------- Calendar: selected day is white ----------------------------- */
+
+#root button.cal-cell.is-selected,
+#root button.cal-cell[aria-selected="true"] {
+  border-color: var(--paper) !important;
+  background: var(--paper) !important;
+  box-shadow: 0 12px 26px -16px rgba(255, 255, 255, 0.45) !important;
+}
+#root button.cal-cell[aria-selected="true"] .cal-cell-num { color: var(--ink) !important; }
+#root button.cal-cell.is-today[aria-selected="true"] .cal-cell-num { background: var(--ink) !important; color: #fff !important; }
+#root button.cal-cell[aria-selected="true"] .cal-cell-chip {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: var(--ink) !important;
+}
+#root button.cal-cell[aria-selected="true"] .cal-cell-chip * { color: var(--ink) !important; }
+#root button.cal-cell[aria-selected="true"] .cal-cell-more { color: var(--ink-3) !important; }
+
+/* ---------- Small white tiles that echo the spotlight -------------------- */
+
+#root .home-stat-icon {
+  border-color: var(--paper) !important;
+  background: var(--paper) !important;
+}
+#root .home-stat-icon svg { color: var(--ink) !important; stroke: var(--ink) !important; }
+#root .home-stat:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.4) !important; }
+
+#root .adm-avatar,
+#root .cal-people-avatar,
+#root .report-member-avatar,
+#root .profile-avatar {
+  border-color: var(--paper) !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
+#root .adm-avatar *,
+#root .cal-people-avatar *,
+#root .report-member-avatar *,
+#root .profile-avatar * { color: var(--ink) !important; }
+
+/* Verse card: a white rule and reference make it feel deliberate */
+#root .home-verse::before { background: var(--paper) !important; }
+#root .home-verse figcaption { color: var(--ely-text) !important; }
+
+/* ---------- Selected options: white, like the rest of the "you are here" marks */
+
+#root .ministry-background .adm-team-btn.is-active,
+#root .ministry-background .adm-team-btn[aria-checked="true"] {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
+#root .ministry-background .adm-team-btn[aria-checked="true"] span,
+#root .ministry-background .adm-team-btn[aria-checked="true"] svg { color: var(--ink) !important; stroke: var(--ink) !important; }
