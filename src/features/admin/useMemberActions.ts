@@ -5,7 +5,7 @@ import type { NoticeSetter, UserState } from './memberTypes';
 
 const choirId = 'elayone-main-choir';
 
-export function useMemberActions([, setUsers]: UserState, setNotice: NoticeSetter) {
+export function useMemberActions([users, setUsers]: UserState, setNotice: NoticeSetter) {
   const [teamUpdatingUserId, setTeamUpdatingUserId] = useState<string | null>(null);
   async function changeRole(userId: string, nextRole: 'MEMBER' | 'LEADER' | 'ADMIN') {
     setNotice(null);
@@ -20,9 +20,19 @@ export function useMemberActions([, setUsers]: UserState, setNotice: NoticeSette
   async function changeMemberTeam(userId: string, ministryTeam: MinistryTeam) {
     setTeamUpdatingUserId(userId);
     try {
+      const rejoined = !users.find((user) => user.id === userId)?.memberships.some((membership) => membership.choirId === choirId);
       await updateMemberTeam(userId, choirId, ministryTeam);
-      setUsers((current) => current.map((user) => user.id === userId ? { ...user, memberships: user.memberships.map((membership) => membership.choirId === choirId ? { ...membership, ministryTeam } : membership) } : user));
-      setNotice({ type: 'success', text: 'Team updated.' });
+      setUsers((current) => current.map((user) => {
+        if (user.id !== userId) return user;
+        const inMinistry = user.memberships.some((membership) => membership.choirId === choirId);
+        return {
+          ...user,
+          memberships: inMinistry
+            ? user.memberships.map((membership) => membership.choirId === choirId ? { ...membership, ministryTeam } : membership)
+            : [...user.memberships, { choirId, ministryTeam, availability: 'PENDING' }],
+        };
+      }));
+      setNotice({ type: 'success', text: rejoined ? 'Added back to the ministry. They can now see events and updates.' : 'Team updated.' });
     } catch (error) {
       setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Could not update this team.' });
     } finally { setTeamUpdatingUserId(null); }
@@ -31,8 +41,9 @@ export function useMemberActions([, setUsers]: UserState, setNotice: NoticeSette
     setNotice(null);
     try {
       await removeChoirMember(choirId, userId);
-      setUsers((current) => current.filter((user) => user.id !== userId));
-      setNotice({ type: 'success', text: 'Member removed from this ministry.' });
+      // Keep the account in the list, marked as not in the ministry, so it can be added back.
+      setUsers((current) => current.map((user) => user.id === userId ? { ...user, memberships: user.memberships.filter((membership) => membership.choirId !== choirId) } : user));
+      setNotice({ type: 'success', text: 'Removed from the ministry. They can still sign in but will not see events until you add them back.' });
     } catch (error) {
       setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Could not remove this member.' });
     }

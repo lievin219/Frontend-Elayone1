@@ -28,11 +28,29 @@ export function MemberRow({ user, management: m }: { user: User; management: Man
           <div className="adm-person-name">
             <span>{user.name}</span>
             <span className={`adm-role is-${user.role.toLowerCase()}`}>{getRoleName(user.role)}</span>
+            {!membership && user.role !== 'ADMIN' && <span className="adm-role is-outside" title="Not linked to the ministry, so they cannot see events, songs or updates.">Not in ministry</span>}
           </div>
           <span className="adm-person-email">{user.email}</span>
         </div>
 
-        {membership && (
+        {!membership ? (
+          <div className="adm-team is-outside" aria-label={`Add ${user.name} back to the ministry`}>
+            {TEAMS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                disabled={teamBusy}
+                className="adm-team-btn"
+                onClick={() => m.changeMemberTeam(user.id, option.value)}
+                aria-label={`Add ${user.name} to the ministry as ${option.label}`}
+                title={`Add to the ministry as ${option.label}`}
+              >
+                <Icon name="person-add-outline" size={13} />
+                <span>Add as {option.label}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
           <div className="adm-team" role="radiogroup" aria-label={`${user.name}'s team`}>
             {TEAMS.map((option) => {
               const active = team === option.value;
@@ -75,7 +93,7 @@ export function MemberRow({ user, management: m }: { user: User; management: Man
           >
             <Icon name="key-outline" size={14} /><span>Password</span>
           </button>
-          {!protectedAdmin && (
+          {!protectedAdmin && membership && (
             <button type="button" className="adm-action is-danger" onClick={() => confirmThen(`Remove ${user.name} from the ministry? They will lose access to events and updates.`, () => void m.removeMember(user.id))} aria-label={`Remove ${user.name}`} title="Remove from ministry">
               <Icon name="person-remove-outline" size={14} />
             </button>
