@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { removeChoirMember, updateMemberTeam, updateUserRole } from '../../api';
+import { deleteUserAccount, updateMemberTeam, updateUserRole } from '../../api';
 import type { MinistryTeam } from '../../api';
 import type { NoticeSetter, UserState } from './memberTypes';
 
@@ -40,12 +40,12 @@ export function useMemberActions([users, setUsers]: UserState, setNotice: Notice
   async function removeMember(userId: string) {
     setNotice(null);
     try {
-      await removeChoirMember(choirId, userId);
-      // Keep the account in the list, marked as not in the ministry, so it can be added back.
-      setUsers((current) => current.map((user) => user.id === userId ? { ...user, memberships: user.memberships.filter((membership) => membership.choirId !== choirId) } : user));
-      setNotice({ type: 'success', text: 'Removed from the ministry. They can still sign in but will not see events until you add them back.' });
+      const name = users.find((user) => user.id === userId)?.name ?? 'The member';
+      await deleteUserAccount(userId);
+      setUsers((current) => current.filter((user) => user.id !== userId));
+      setNotice({ type: 'success', text: `${name}'s account was deleted. They can no longer sign in.` });
     } catch (error) {
-      setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Could not remove this member.' });
+      setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Could not delete this account.' });
     }
   }
   return { changeRole, changeMemberTeam, teamUpdatingUserId, removeMember };

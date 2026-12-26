@@ -18,6 +18,11 @@ export async function removeChoirMember(choirId: string, userId: string) {
   return request<void>(`/api/choirs/${choirId}/people/${userId}`, { method: 'DELETE', headers: await authHeaders() });
 }
 
+/** Permanently deletes the account and everything linked to it (admins only). */
+export async function deleteUserAccount(userId: string) {
+  return request<void>(`/api/users/${userId}`, { method: 'DELETE', headers: await authHeaders() });
+}
+
 export async function updateUserRole(userId: string, role: Role) {
   return request<User>(`/api/users/${userId}/role`, { method: 'PATCH', headers: await authHeaders(), body: JSON.stringify({ role }) });
 }

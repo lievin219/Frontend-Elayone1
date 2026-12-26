@@ -93,8 +93,14 @@ export function MemberRow({ user, management: m }: { user: User; management: Man
           >
             <Icon name="key-outline" size={14} /><span>Password</span>
           </button>
-          {!protectedAdmin && membership && (
-            <button type="button" className="adm-action is-danger" onClick={() => confirmThen(`Remove ${user.name} from the ministry? They will lose access to events and updates.`, () => void m.removeMember(user.id))} aria-label={`Remove ${user.name}`} title="Remove from ministry">
+          {!protectedAdmin && (
+            <button
+              type="button"
+              className="adm-action is-danger"
+              onClick={() => confirmThen(`Delete ${user.name}'s account?\n\nThis permanently removes them from the database, with their event responses and invitations. They will not be able to sign in. This cannot be undone.`, () => void m.removeMember(user.id))}
+              aria-label={`Delete ${user.name}'s account`}
+              title="Delete account"
+            >
               <Icon name="person-remove-outline" size={14} />
             </button>
           )}
