@@ -32,7 +32,7 @@ export function useMemberActions([users, setUsers]: UserState, setNotice: Notice
             : [...user.memberships, { choirId, ministryTeam, availability: 'PENDING' }],
         };
       }));
-      setNotice({ type: 'success', text: rejoined ? 'Added back to the ministry. They can now see events and updates.' : 'Team updated.' });
+      setNotice({ type: 'success', text: rejoined ? 'Access given. They can now see events, songs and updates.' : 'Team updated.' });
     } catch (error) {
       setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Could not update this team.' });
     } finally { setTeamUpdatingUserId(null); }

@@ -600,3 +600,9 @@
 #root .adm-person:has(.adm-role.is-outside) .adm-person-name > span:first-child { color: var(--ely-text-2); }
 #root .adm-person-name { flex-wrap: wrap; row-gap: 4px; }
 #root .adm-person-name > span:first-child { flex: 0 1 auto; max-width: 100%; }
+
+/* Create member: ministry access choice */
+#root .member-access-field { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+#root .member-access-options { display: flex; width: 100%; }
+#root .member-access-options .adm-team-btn { flex: 1; justify-content: center; }
+#root .member-access-hint { margin: 0; color: var(--ely-text-3); font-size: 12px; line-height: 1.45; }

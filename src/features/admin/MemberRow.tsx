@@ -28,13 +28,13 @@ export function MemberRow({ user, management: m }: { user: User; management: Man
           <div className="adm-person-name">
             <span>{user.name}</span>
             <span className={`adm-role is-${user.role.toLowerCase()}`}>{getRoleName(user.role)}</span>
-            {!membership && user.role !== 'ADMIN' && <span className="adm-role is-outside" title="Not linked to the ministry, so they cannot see events, songs or updates.">Not in ministry</span>}
+            {!membership && user.role !== 'ADMIN' && <span className="adm-role is-outside" title="No ministry membership yet, so they cannot see events, songs or updates.">No access yet</span>}
           </div>
           <span className="adm-person-email">{user.email}</span>
         </div>
 
         {!membership ? (
-          <div className="adm-team is-outside" aria-label={`Add ${user.name} back to the ministry`}>
+          <div className="adm-team is-outside" aria-label={`Give ${user.name} ministry access`}>
             {TEAMS.map((option) => (
               <button
                 key={option.value}
