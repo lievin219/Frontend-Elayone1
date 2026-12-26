@@ -2,7 +2,6 @@ import {
   updateAttendance,
   updateRehearsalSongs,
 } from '../../api';
-import { useViewportSize } from '../../components/WebUI';
 import { AdminPanel } from '../Admin';
 import { AttendanceReportScreen } from '../AttendanceReports';
 import { CalendarScreen } from '../Calendar';
@@ -17,9 +16,7 @@ const choirId = 'elayone-main-choir';
 const dailyVerse = '“But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.” — Isaiah 40:31 (KJV)';
 
 export function AppPageContent() {
-  const { width } = useViewportSize();
   const { auth, dashboard, ministry, navigation, notifications, isAdmin, welcomeName } = useApplication();
-  const isCompact = width < 390;
   const session = auth.session;
 
   if (notifications.show) {
@@ -43,11 +40,7 @@ export function AppPageContent() {
         })}
         welcomeName={welcomeName}
         dailyVerse={dailyVerse}
-        liveEventLabel={dashboard.liveLabel}
-        liveEventState={dashboard.liveState}
         nextRehearsal={dashboard.next}
-        eventTypeLabel={dashboard.eventType}
-        nextRehearsalParts={dashboard.nextParts}
         attendanceSummary={dashboard.summary}
         announcements={ministry.announcements}
         canManage={isAdmin}
@@ -61,7 +54,6 @@ export function AppPageContent() {
         upcomingRehearsalCount={dashboard.upcoming}
         songs={dashboard.songs}
         onOpenTab={navigation.setActiveTab}
-        isCompact={isCompact}
       />
     );
   }

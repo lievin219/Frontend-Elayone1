@@ -19,7 +19,7 @@ export function EventSongPicker({ songs, selectedSongIds, onChange }: EventSongP
   }
 
   return (
-    <Box style={styles.inviteePicker}>
+    <Box style={styles.inviteePicker} className="ely-picker">
       <Label style={styles.inviteePickerCaption}>
         {selectedSongIds.length} song{selectedSongIds.length === 1 ? '' : 's'} selected · order follows your selections
       </Label>
@@ -29,7 +29,7 @@ export function EventSongPicker({ songs, selectedSongIds, onChange }: EventSongP
           const selected = selectedSongIds.includes(song.id);
           const order = selected ? selectedSongIds.indexOf(song.id) + 1 : null;
           return (
-            <ActionButton key={song.id} style={styles.inviteeRow} onPress={() => toggleSong(song.id)} accessibilityRole="checkbox" accessibilityState={{ checked: selected }}>
+            <ActionButton key={song.id} style={styles.inviteeRow} className={`ely-pick-row${selected ? ' is-selected' : ''}`} onPress={() => toggleSong(song.id)} accessibilityRole="checkbox" accessibilityState={{ checked: selected }}>
               <Icon name={selected ? 'checkbox' : 'square-outline'} size={20} color={selected ? COLORS.olive : COLORS.muted} />
               <Box style={{ flex: 1 }}>
                 <Label style={styles.inviteeName}>{order ? `${order}. ${song.title}` : song.title}</Label>

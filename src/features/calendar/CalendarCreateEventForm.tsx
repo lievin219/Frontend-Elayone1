@@ -23,14 +23,15 @@ export function CalendarCreateEventForm({ songs, onCreated, onNotice, onClose }:
   }
 
   return (
-    <Box className="calendar-create-form" style={[styles.calendarCreateForm, styles.calendarDarkCreateForm]}>
-      <Label style={[styles.calendarCreateTitle, styles.calendarDarkCreateTitle]}>New ministry event</Label>
-      <Label style={[styles.calendarCreateCaption, styles.calendarDarkCreateCaption]}>This event will be visible to the whole ministry.</Label>
+    <Box className="calendar-create-form cal-create" style={[styles.calendarCreateForm, styles.calendarDarkCreateForm]}>
+      <span className="ely-eyebrow">New event</span>
+      <Label className="cal-create-title" style={[styles.calendarCreateTitle, styles.calendarDarkCreateTitle]}>Plan a gathering</Label>
+      <Label style={[styles.calendarCreateCaption, styles.calendarDarkCreateCaption]}>Everyone in the ministry will see it and can reply with their availability.</Label>
       <EventDetailsFields draft={form.draft} errors={form.errors} update={form.updateDraft} />
       <EventTypePicker eventType={form.draft.eventType} customEventType={form.draft.customEventType} error={form.errors.customEventType} onTypeChange={(eventType) => form.updateDraft('eventType', eventType)} onCustomTypeChange={(value) => form.updateDraft('customEventType', value)} />
       <Label style={[styles.fieldLabel, styles.calendarDarkFieldLabel, { marginTop: 5, marginBottom: 8 }]}>SONGS FOR THIS EVENT</Label>
       <EventSongPicker songs={songs} selectedSongIds={form.draft.songIds} onChange={(songIds) => form.updateDraft('songIds', songIds)} />
-      <ActionButton style={[styles.adminButton, styles.calendarDarkSaveButton]} onPress={saveEvent} disabled={form.creating}>
+      <ActionButton className="cal-create-save" style={[styles.adminButton, styles.calendarDarkSaveButton]} onPress={saveEvent} disabled={form.creating}>
         <Label style={[styles.adminButtonText, styles.calendarDarkSaveButtonText]}>{form.creating ? 'Adding event...' : 'Save event'}</Label>
       </ActionButton>
     </Box>

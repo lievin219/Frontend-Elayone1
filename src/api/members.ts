@@ -18,6 +18,11 @@ export async function removeChoirMember(choirId: string, userId: string) {
   return request<void>(`/api/choirs/${choirId}/people/${userId}`, { method: 'DELETE', headers: await authHeaders() });
 }
 
+/** Permanently deletes the account and everything linked to it (admins only). */
+export async function deleteUserAccount(userId: string) {
+  return request<void>(`/api/users/${userId}`, { method: 'DELETE', headers: await authHeaders() });
+}
+
 export async function updateUserRole(userId: string, role: Role) {
   return request<User>(`/api/users/${userId}/role`, { method: 'PATCH', headers: await authHeaders(), body: JSON.stringify({ role }) });
 }
@@ -30,7 +35,7 @@ export async function changeMyPassword(currentPassword: string, newPassword: str
   return request<{ message: string }>('/api/me/password', { method: 'PATCH', headers: await authHeaders(), body: JSON.stringify({ currentPassword, newPassword }) });
 }
 
-export async function createMemberAccount(data: { name: string; email: string; password: string; ministryTeam: MinistryTeam }): Promise<DirectoryUser & { emailSent?: boolean }> {
+export async function createMemberAccount(data: { name: string; email: string; password: string; ministryTeam: MinistryTeam; grantAccess: boolean }): Promise<DirectoryUser & { emailSent?: boolean }> {
   return request<DirectoryUser & { emailSent?: boolean }>('/api/users', { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) });
 }
 

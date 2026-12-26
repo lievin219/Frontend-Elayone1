@@ -1,5 +1,4 @@
-import { ActionButton, Box, Icon, Label } from '../../components/WebUI';
-import { COLORS } from '../../theme';
+import { Icon, Spinner } from '../../components/WebUI';
 import type { AnnouncementItem } from '../../types';
 
 type HomeUpdatesCardProps = {
@@ -10,48 +9,43 @@ type HomeUpdatesCardProps = {
   onOpenNotifications: () => void;
 };
 
-export function HomeUpdatesCard({
-  announcements, isRefreshing, lastUpdated, onRefresh, onOpenNotifications,
-}: HomeUpdatesCardProps) {
-  const announcement = announcements[0];
+const VISIBLE = 2;
+
+export function HomeUpdatesCard({ announcements, isRefreshing, lastUpdated, onRefresh, onOpenNotifications }: HomeUpdatesCardProps) {
+  const latest = announcements.slice(0, VISIBLE);
   return (
-    <Box className="home-updates-card">
-      <Box className="home-updates-heading">
-        <Box>
-          <Label className="home-updates-eyebrow">MINISTRY UPDATES</Label>
-          <Label className="home-updates-title">Latest updates</Label>
-        </Box>
-        <ActionButton className="home-refresh-button" onPress={onRefresh}
-          disabled={isRefreshing} accessibilityLabel="Refresh dashboard information">
-          <Icon name="refresh-outline" size={17} color={COLORS.ink} />
-          <Label>{isRefreshing ? 'Refreshing…' : 'Refresh'}</Label>
-        </ActionButton>
-      </Box>
-      {announcement ? (
-        <Box className="home-latest-update">
-          <Box className="home-latest-update-meta">
-            <Label className="home-update-priority">
-              {announcement.priority === 'IMPORTANT' ? 'IMPORTANT' : 'LATEST UPDATE'}
-            </Label>
-            <Label className="home-update-date">
-              {new Date(announcement.createdAt).toLocaleString([], {
-                month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-              })}
-            </Label>
-          </Box>
-          <Label className="home-update-title">{announcement.title}</Label>
-          <Label className="home-update-message">{announcement.message}</Label>
-        </Box>
-      ) : <Label className="home-no-updates">No updates yet. Check back soon.</Label>}
-      <Box className="home-updates-footer">
-        <Label className="home-updated-at">
-          {lastUpdated ? `Updated ${lastUpdated}` : 'Loading updates…'}
-        </Label>
-        <ActionButton className="home-updates-link" onPress={onOpenNotifications}>
-          <Label>All updates</Label>
-          <Icon name="arrow-forward" size={14} color={COLORS.ink} />
-        </ActionButton>
-      </Box>
-    </Box>
+    <section className="home-updates" aria-label="Ministry updates">
+      <header className="home-panel-head">
+        <div>
+          <span className="ely-eyebrow">Ministry updates</span>
+          <h2 className="home-panel-title">Latest news</h2>
+        </div>
+        <button type="button" className="ely-icon-btn" onClick={onRefresh} disabled={isRefreshing} aria-label="Refresh dashboard information" title="Refresh">
+          {isRefreshing ? <Spinner size="small" /> : <Icon name="refresh-outline" size={16} />}
+        </button>
+      </header>
+      {latest.length === 0
+        ? <p className="home-updates-empty">No updates yet. Check back soon.</p>
+        : <ul className="home-updates-list">
+          {latest.map((item) => (
+            <li key={item.id} className={item.priority === 'IMPORTANT' ? 'is-important' : undefined}>
+              <div className="home-update-meta">
+                {item.priority === 'IMPORTANT' && <span className="home-update-flag">Important</span>}
+                <span>{new Date(item.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+                <span>· {item.authorName ?? 'Elayone team'}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.message}</p>
+            </li>
+          ))}
+        </ul>}
+      <footer className="home-updates-foot">
+        <span>{lastUpdated ? `Updated ${lastUpdated}` : 'Loading updates…'}</span>
+        <button type="button" className="ely-btn ely-btn-ghost ely-btn-sm" onClick={onOpenNotifications}>
+          <span>{announcements.length > VISIBLE ? `All ${announcements.length} updates` : 'All updates'}</span>
+          <Icon name="arrow-forward" size={14} />
+        </button>
+      </footer>
+    </section>
   );
 }

@@ -1,5 +1,3 @@
-import { ActionButton, Box, Label } from '../../components/WebUI';
-import { styles } from '../../theme';
 import type { CalendarEventCardProps } from './calendarTypes';
 import { EventSetlistEditor } from './EventSetlistEditor';
 import { useEventSetlist } from './useEventSetlist';
@@ -10,25 +8,27 @@ export function CalendarEventSongs({ event, songs, canManage, onSaveSongs }: Pic
     setlist.setEditing((editing) => !editing);
     setlist.setError('');
   };
+  const count = event.songs?.length ?? 0;
   return (
-    <Box style={[styles.eventSongList, styles.calendarDarkEventSongs]}>
-      <Box style={styles.eventSongHeader}>
-        <Label style={[styles.eventSongListLabel, styles.calendarDarkEventSongLabel]}>
-          {event.songs?.length ? `${event.songs.length} songs for this event` : 'Event setlist'}
-        </Label>
-        {canManage && <ActionButton style={styles.eventSongManageButton} onPress={toggleEditor}>
-          <Label style={styles.eventSongManageText}>{setlist.editing ? 'Close' : event.songs?.length ? 'Edit setlist' : 'Add songs'}</Label>
-        </ActionButton>}
-      </Box>
-      <EventSongRows event={event} canManage={canManage} />
+    <section className="cal-setlist">
+      <header className="cal-block-head">
+        <span className="cal-block-title">Setlist{count ? <em>{count}</em> : null}</span>
+        {canManage && <button type="button" className="ely-link-btn" onClick={toggleEditor}>
+          {setlist.editing ? 'Close' : count ? 'Edit setlist' : 'Add songs'}
+        </button>}
+      </header>
+      {count === 0
+        ? <p className="cal-block-empty">{canManage ? 'No songs yet. Add music so the team can prepare.' : 'The music for this event has not been posted yet.'}</p>
+        : <ol className="cal-setlist-list">
+          {event.songs!.map((song, index) => (
+            <li key={song.id}>
+              <span className="cal-setlist-index">{String(index + 1).padStart(2, '0')}</span>
+              <span className="cal-setlist-title">{song.title}</span>
+              {song.key && <span className="cal-setlist-key">{song.key}</span>}
+            </li>
+          ))}
+        </ol>}
       {setlist.editing && <EventSetlistEditor songs={songs} selectedSongIds={setlist.songIds} saving={setlist.saving} error={setlist.error} onChange={setlist.setSongIds} onCancel={setlist.cancel} onSave={setlist.save} />}
-    </Box>
+    </section>
   );
-}
-
-function EventSongRows({ event, canManage }: Pick<CalendarEventCardProps, 'event' | 'canManage'>) {
-  if (!event.songs?.length) {
-    return <Label style={styles.eventSongEmpty}>{canManage ? 'No songs yet. Add music so ministry members can prepare.' : 'The music for this event has not been posted yet.'}</Label>;
-  }
-  return <Box>{event.songs.map((song, index) => <Label key={song.id} style={[styles.eventSongItem, styles.calendarDarkEventSongItem]}>{index + 1}. {song.title}{song.key ? ` · ${song.key}` : ''}</Label>)}</Box>;
 }

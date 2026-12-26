@@ -1,6 +1,4 @@
-import { Box, Label } from '../../components/WebUI';
-import { QuickAction } from '../../components/MinistryComponents';
-import { styles } from '../../theme';
+import { Icon } from '../../components/WebUI';
 import type { Tab } from '../../types';
 
 type HomeQuickAccessProps = {
@@ -10,25 +8,35 @@ type HomeQuickAccessProps = {
   onOpenNotifications: () => void;
 };
 
-export function HomeQuickAccess({
-  canManage, onOpenTab, onSendUpdate, onOpenNotifications,
-}: HomeQuickAccessProps) {
+export function HomeQuickAccess({ canManage, onOpenTab, onSendUpdate, onOpenNotifications }: HomeQuickAccessProps) {
+  const actions = [
+    { icon: 'calendar-outline', label: 'Calendar', hint: 'Events and availability', onPress: () => onOpenTab('Calendar') },
+    { icon: 'musical-notes-outline', label: 'Song library', hint: 'Keys and previews', onPress: () => onOpenTab('Songs') },
+    { icon: 'person-outline', label: 'My profile', hint: 'Account and attendance', onPress: () => onOpenTab('Profile') },
+    canManage
+      ? { icon: 'megaphone-outline', label: 'Send update', hint: 'Post to the ministry', onPress: onSendUpdate }
+      : { icon: 'notifications-outline', label: 'Updates', hint: 'News and reminders', onPress: onOpenNotifications },
+  ];
   return (
-    <>
-      <Box className="home-section-header home-quick-header" style={styles.sectionHeader}>
-        <Box>
-          <Label style={styles.sectionTitle}>Quick access</Label>
-          <Label style={styles.sectionCaption}>What do you need today?</Label>
-        </Box>
-      </Box>
-      <Box className="home-quick-grid" style={styles.quickGrid}>
-        <QuickAction icon="calendar-outline" label="Open calendar" onPress={() => onOpenTab('Calendar')} />
-        <QuickAction icon="person-outline" label="My profile" onPress={() => onOpenTab('Profile')} />
-        <QuickAction icon="musical-notes-outline" label="Song library" onPress={() => onOpenTab('Songs')} />
-        <QuickAction icon={canManage ? 'megaphone-outline' : 'notifications-outline'}
-          label={canManage ? 'Send update' : 'View updates'}
-          onPress={canManage ? onSendUpdate : onOpenNotifications} />
-      </Box>
-    </>
+    <section className="home-quick-v2" aria-label="Quick access">
+      <header className="home-panel-head">
+        <div>
+          <span className="ely-eyebrow">Shortcuts</span>
+          <h2 className="home-panel-title">Quick access</h2>
+        </div>
+      </header>
+      <div className="home-quick-tiles">
+        {actions.map((action) => (
+          <button key={action.label} type="button" className="home-tile" onClick={action.onPress}>
+            <span className="home-tile-icon"><Icon name={action.icon} size={18} /></span>
+            <span className="home-tile-copy">
+              <span className="home-tile-label">{action.label}</span>
+              <span className="home-tile-hint">{action.hint}</span>
+            </span>
+            <Icon name="arrow-forward" size={15} />
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

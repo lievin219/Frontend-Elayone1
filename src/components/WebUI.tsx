@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { CSSProperties, ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes } from 'react';
 import {
-  Activity, ArrowRight, AudioLines, BarChart3, Bell, BellOff, BookOpen, CalendarDays, Check, CheckSquare, ChevronDown,
+  ArrowRight, AudioLines, BarChart3, Bell, BellOff, BookOpen, CalendarDays, Check, CheckSquare, ChevronDown,
   ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, CirclePause, CirclePlay, CircleUserRound, CircleX, Clock3, Cross,
   CloudUpload, Info, KeyRound, LogOut, MapPin, Megaphone, MessageCircle, Music2, Plus, RefreshCw, Search,
   House, ShieldCheck, Square, Trash2, UserRound, UserRoundMinus, UserRoundPlus, Users, X, type LucideIcon,
@@ -172,7 +172,7 @@ export function Image({ source, style, resizeMode: _resizeMode, accessibilityLab
 
 export function Spinner({ color = 'currentColor', size = 19 }: { color?: string; size?: number | 'small' | 'large' }) {
   const iconSize = size === 'small' ? 16 : size === 'large' ? 28 : size;
-  return <Activity aria-label="Loading" size={iconSize} color={color} className="loading-spinner" />;
+  return <span role="status" aria-label="Loading" className="loading-spinner" style={{ width: iconSize, height: iconSize, color }} />;
 }
 
 export function useViewportSize() {

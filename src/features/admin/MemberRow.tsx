@@ -1,61 +1,128 @@
-import { ActionButton, Box, Icon, Label, TextField } from '../../components/WebUI';
-import { COLORS, styles } from '../../theme';
+import type { MinistryTeam } from '../../api';
+import { Icon } from '../../components/WebUI';
 import { getRoleName } from '../ministryLabels';
-import { MemberTeamSelect } from './MemberTeamSelect';
 import type { useMemberManagement } from './useMemberManagement';
 
 type Management = ReturnType<typeof useMemberManagement>;
 type User = Management['users'][number];
 
+const TEAMS: Array<{ value: MinistryTeam; label: string; icon: string }> = [
+  { value: 'SINGERS', label: 'Singers', icon: 'musical-notes-outline' },
+  { value: 'BAND', label: 'Band', icon: 'audio-lines-outline' },
+];
+
 export function MemberRow({ user, management: m }: { user: User; management: Management }) {
   const protectedAdmin = user.role === 'ADMIN';
-  const team = user.memberships.find((membership) => membership.choirId === 'elayone-main-choir');
+  const membership = user.memberships.find((item) => item.choirId === 'elayone-main-choir');
+  const team = membership?.ministryTeam ?? 'SINGERS';
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
-  return <Box className={`admin-member-card admin-member-${user.role.toLowerCase()}`} style={styles.directoryRow}>
-    <Box className={`admin-member-avatar admin-member-avatar-${user.role.toLowerCase()}`}><Label>{initials || '?'}</Label></Box>
-    <Box className="admin-member-info" style={styles.personInfo}>
-      <Box className="admin-member-heading">
-        <Label className="admin-member-name" style={styles.personName}>{user.name}</Label>
-        <Label className={`admin-role-badge admin-role-badge-${user.role.toLowerCase()}`}>{getRoleName(user.role)}</Label>
-        {team && <Label className={`admin-team-badge admin-team-badge-${(team.ministryTeam ?? 'SINGERS').toLowerCase()}`}>
-          {team.ministryTeam === 'BAND' ? 'BAND' : 'SINGERS'}
-        </Label>}
-      </Box>
-      <Label className="admin-member-email" style={styles.personRole}>{user.email}</Label>
-      <Label className="admin-member-meta" style={styles.directoryMeta}>{team ? 'Elayone Music Ministry' : `${user.memberships.length} ministry membership${user.memberships.length === 1 ? '' : 's'}`}</Label>
-      {team && <MemberTeamSelect presentation="switch" label={`${user.name}'s team`} value={team.ministryTeam ?? 'SINGERS'} onChange={(v) => m.changeMemberTeam(user.id, v)} disabled={m.teamUpdatingUserId === user.id} />}
-      {m.resetUserId === user.id && <Box className="admin-password-reset" style={styles.resetPasswordBox}>
-        <Box className="admin-password-reset-heading">
-          <Box className="admin-password-reset-icon"><Icon name="key-outline" size={15} color="#d8bd83" /></Box>
-          <Box>
-            <Label className="admin-password-reset-title">Set a new password</Label>
-            <Label className="admin-password-reset-hint">Use at least 8 characters</Label>
-          </Box>
-        </Box>
-        <TextField value={m.resetPassword} onChangeText={m.setResetPassword} placeholder="New password (8+ characters)" placeholderTextColor={COLORS.muted} secureTextEntry style={styles.resetPasswordInput} />
-        <Box className="admin-password-reset-actions" style={styles.resetPasswordActions}>
-          <ActionButton className="admin-password-cancel" onPress={() => { m.setResetUserId(null); m.setResetPassword(''); }}><Label>Cancel</Label></ActionButton>
-          <ActionButton className="admin-password-save" onPress={() => m.resetPasswordForUser(user)} disabled={m.busy}><Icon name="checkmark-circle" size={15} color="#10271e" /><Label>{m.busy ? 'Saving...' : 'Save new password'}</Label></ActionButton>
-        </Box>
-      </Box>}
-    </Box>
-    <MemberRoleActions user={user} management={m} protectedAdmin={protectedAdmin} />
-  </Box>;
-}
+  const resetting = m.resetUserId === user.id;
+  const teamBusy = m.teamUpdatingUserId === user.id;
+  const confirmThen = (message: string, action: () => void) => { if (window.confirm(message)) action(); };
 
-function MemberRoleActions({ user, management: m, protectedAdmin }: {
-  user: User;
-  management: Management;
-  protectedAdmin: boolean;
-}) {
-  return <Box className="admin-member-actions" style={styles.roleActions}>
-    <Label className="admin-member-actions-label">ACCOUNT ACTIONS</Label>
-    {user.role !== 'ADMIN' && <ActionButton className="admin-role-promote" style={styles.smallActionButton} onPress={() => m.changeRole(user.id, 'ADMIN')}><Icon name="shield-checkmark-outline" size={15} color="#293b66" /><Label>Make admin</Label></ActionButton>}
-    {!protectedAdmin && user.role !== 'MEMBER' && <ActionButton className="admin-role-demote" style={styles.smallSecondaryActionButton} onPress={() => m.changeRole(user.id, 'MEMBER')}><Icon name="person-outline" size={15} color="#526c84" /><Label>Set as member</Label></ActionButton>}
-    {!protectedAdmin && <ActionButton className="admin-member-remove" style={styles.removeIconButton} onPress={() => m.removeMember(user.id)} accessibilityLabel={`Remove ${user.name}`}><Icon name="person-remove-outline" size={17} color={COLORS.clay} /><Label>Remove</Label></ActionButton>}
-    <ActionButton className="admin-password-toggle" style={styles.smallSecondaryActionButton} onPress={() => { m.setResetUserId(m.resetUserId === user.id ? null : user.id); m.setResetPassword(''); }}>
-      <Icon name="key-outline" size={15} color="#855a25" />
-      <Label>{m.resetUserId === user.id ? 'Close password reset' : 'Reset password'}</Label>
-    </ActionButton>
-  </Box>;
+  return (
+    <li className={`adm-person is-${user.role.toLowerCase()}${resetting ? ' is-expanded' : ''}`}>
+      <div className="adm-person-main">
+        <span className="adm-avatar" aria-hidden="true">{initials || '?'}</span>
+        <div className="adm-person-info">
+          <div className="adm-person-name">
+            <span>{user.name}</span>
+            <span className={`adm-role is-${user.role.toLowerCase()}`}>{getRoleName(user.role)}</span>
+            {!membership && user.role !== 'ADMIN' && <span className="adm-role is-outside" title="No ministry membership yet, so they cannot see events, songs or updates.">No access yet</span>}
+          </div>
+          <span className="adm-person-email">{user.email}</span>
+        </div>
+
+        {!membership ? (
+          <div className="adm-team is-outside" aria-label={`Give ${user.name} ministry access`}>
+            {TEAMS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                disabled={teamBusy}
+                className="adm-team-btn"
+                onClick={() => m.changeMemberTeam(user.id, option.value)}
+                aria-label={`Add ${user.name} to the ministry as ${option.label}`}
+                title={`Add to the ministry as ${option.label}`}
+              >
+                <Icon name="person-add-outline" size={13} />
+                <span>Add as {option.label}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="adm-team" role="radiogroup" aria-label={`${user.name}'s team`}>
+            {TEAMS.map((option) => {
+              const active = team === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  disabled={teamBusy || active}
+                  className={`adm-team-btn${active ? ' is-active' : ''}`}
+                  onClick={() => m.changeMemberTeam(user.id, option.value)}
+                  aria-label={`Set ${user.name}'s team to ${option.label}`}
+                >
+                  <Icon name={option.icon} size={13} />
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="adm-person-actions">
+          {user.role !== 'ADMIN' && (
+            <button type="button" className="adm-action" onClick={() => confirmThen(`Give ${user.name} full admin access?`, () => void m.changeRole(user.id, 'ADMIN'))} title="Make admin">
+              <Icon name="shield-checkmark-outline" size={14} /><span>Make admin</span>
+            </button>
+          )}
+          {!protectedAdmin && user.role !== 'MEMBER' && (
+            <button type="button" className="adm-action" onClick={() => m.changeRole(user.id, 'MEMBER')} title="Set as member">
+              <Icon name="person-outline" size={14} /><span>Set as member</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className={`adm-action${resetting ? ' is-on' : ''}`}
+            onClick={() => { m.setResetUserId(resetting ? null : user.id); m.setResetPassword(''); }}
+            aria-expanded={resetting}
+            title="Reset password"
+          >
+            <Icon name="key-outline" size={14} /><span>Password</span>
+          </button>
+          {!protectedAdmin && (
+            <button
+              type="button"
+              className="adm-action is-danger"
+              onClick={() => confirmThen(`Delete ${user.name}'s account?\n\nThis permanently removes them from the database, with their event responses and invitations. They will not be able to sign in. This cannot be undone.`, () => void m.removeMember(user.id))}
+              aria-label={`Delete ${user.name}'s account`}
+              title="Delete account"
+            >
+              <Icon name="person-remove-outline" size={14} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {resetting && (
+        <form className="adm-reset" onSubmit={(event) => { event.preventDefault(); void m.resetPasswordForUser(user); }}>
+          <Icon name="key-outline" size={15} />
+          <input
+            type="password"
+            value={m.resetPassword}
+            onChange={(event) => m.setResetPassword(event.currentTarget.value)}
+            placeholder={`New password for ${user.name.split(' ')[0]} (8+ characters)`}
+            aria-label={`New password for ${user.name}`}
+            autoComplete="new-password"
+            autoFocus
+          />
+          <button type="button" className="ely-btn ely-btn-ghost ely-btn-sm" onClick={() => { m.setResetUserId(null); m.setResetPassword(''); }}>Cancel</button>
+          <button type="submit" className="ely-btn ely-btn-primary ely-btn-sm" disabled={m.busy}>{m.busy ? 'Saving…' : 'Save password'}</button>
+        </form>
+      )}
+    </li>
+  );
 }

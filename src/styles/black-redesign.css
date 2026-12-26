@@ -1,0 +1,808 @@
+/*
+ * Elayone — black redesign layer
+ * ---------------------------------------------------------------------------
+ * Loaded after styles.css. It unifies the app on one monochrome palette:
+ * true-black canvas, layered charcoal surfaces, hairline borders, white as
+ * the only accent, and muted semantic colours reserved for status data.
+ *
+ * Selectors are prefixed with #root so they outrank the older rules in
+ * styles.css (many of which use !important) without touching them.
+ */
+
+:root {
+  --ely-bg: #000000;
+  --ely-bg-raised: #070707;
+  --ely-surface: #0d0d0d;
+  --ely-surface-2: #141414;
+  --ely-surface-3: #1b1b1b;
+  --ely-border: rgba(255, 255, 255, 0.08);
+  --ely-border-strong: rgba(255, 255, 255, 0.16);
+  --ely-text: #f5f5f5;
+  --ely-text-2: #b4b4b4;
+  --ely-text-3: #7a7a7a;
+  --ely-accent: #ffffff;
+  --ely-on-accent: #0a0a0a;
+
+  /* Semantic, desaturated so they sit quietly on black */
+  --ely-yes: #7fbf98;
+  --ely-maybe: #d8b46a;
+  --ely-no: #d98080;
+  --ely-pending: #6b6b6b;
+
+  --ely-radius-sm: 8px;
+  --ely-radius: 12px;
+  --ely-radius-lg: 18px;
+  --ely-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  --ely-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- Canvas ------------------------------------------------------- */
+
+html,
+body {
+  background: var(--ely-bg) !important;
+}
+
+#root .ministry-background {
+  background:
+    radial-gradient(1200px 600px at 70% -10%, rgba(255, 255, 255, 0.045), transparent 60%),
+    var(--ely-bg) !important;
+}
+
+/* Remove the blurry ghost light-beams and floating notes behind content. */
+#root .ministry-ambient::before,
+#root .ministry-ambient::after,
+#root .ministry-music-art {
+  display: none !important;
+}
+
+#root ::selection {
+  background: rgba(255, 255, 255, 0.85);
+  color: #000;
+}
+
+#root * {
+  scrollbar-color: #2a2a2a transparent;
+}
+
+/* ---------- Sidebar ------------------------------------------------------ */
+
+#root .ministry-sidebar {
+  background: var(--ely-bg-raised) !important;
+  border-right: 1px solid var(--ely-border) !important;
+}
+
+#root .ministry-sidebar button[aria-selected] {
+  position: relative;
+  min-height: 42px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  transition: background-color 160ms var(--ely-ease), color 160ms var(--ely-ease) !important;
+}
+
+#root .ministry-sidebar button[aria-selected]:hover:not(:disabled) {
+  background-color: var(--ely-surface-2) !important;
+}
+
+#root .ministry-sidebar button[aria-selected="true"] {
+  background-color: var(--ely-surface-3) !important;
+  border-color: var(--ely-border) !important;
+}
+
+#root .ministry-sidebar button[aria-selected="true"]::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: -17px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ely-accent);
+  content: "";
+}
+
+#root .ministry-sidebar button[aria-selected] > div {
+  background: transparent !important;
+}
+
+#root .ministry-sidebar button[aria-selected] svg {
+  color: var(--ely-text-3) !important;
+  stroke: var(--ely-text-3) !important;
+}
+
+#root .ministry-sidebar button[aria-selected] span {
+  color: var(--ely-text-2) !important;
+  font-weight: 600 !important;
+}
+
+#root .ministry-sidebar button[aria-selected="true"] svg {
+  color: var(--ely-accent) !important;
+  stroke: var(--ely-accent) !important;
+}
+
+#root .ministry-sidebar button[aria-selected="true"] span {
+  color: var(--ely-text) !important;
+}
+
+/* ---------- Top bar ------------------------------------------------------ */
+
+#root .app-topbar {
+  background: transparent !important;
+}
+
+/* The sidebar already carries the brand on desktop; avoid showing it twice. */
+@media (min-width: 900px) {
+  #root .app-shell:not(.phone-app-shell) .app-topbar .brand-mark,
+  #root .app-shell:not(.phone-app-shell) .app-topbar .brand-copy {
+    display: none !important;
+  }
+
+  #root .app-shell:not(.phone-app-shell) .app-topbar .notification-button {
+    margin-left: auto !important;
+  }
+}
+
+#root .ministry-background .app-topbar .notification-button,
+#root .ministry-background .app-topbar .sign-out-button {
+  height: 40px !important;
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 999px !important;
+  background: var(--ely-surface) !important;
+  box-shadow: none !important;
+  color: var(--ely-text) !important;
+}
+
+#root .ministry-background .app-topbar .notification-button {
+  width: 40px !important;
+  min-width: 40px !important;
+}
+
+#root .ministry-background .app-topbar .notification-button:hover:not(:disabled),
+#root .ministry-background .app-topbar .sign-out-button:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  background: var(--ely-surface-2) !important;
+}
+
+#root .ministry-background .app-topbar .notification-button svg,
+#root .ministry-background .app-topbar .sign-out-button svg,
+#root .ministry-background .app-topbar .notification-button.has-unread svg {
+  color: var(--ely-text) !important;
+  stroke: var(--ely-text) !important;
+}
+
+#root .sign-out-label {
+  color: var(--ely-text) !important;
+  font-weight: 600 !important;
+}
+
+#root .notification-badge {
+  border-color: var(--ely-bg) !important;
+  background: var(--ely-accent) !important;
+  box-shadow: none !important;
+  color: var(--ely-on-accent) !important;
+}
+
+/* ---------- Surfaces: one card language everywhere ----------------------- */
+
+#root .home-hero,
+#root .home-updates-card,
+#root .home-next-card,
+#root .home-week-metric,
+#root .home-quick-action,
+#root .calendar-hero,
+#root .calendar-card,
+#root .calendar-create-form,
+#root .song-library,
+#root .song-player,
+#root .report-dashboard,
+#root .report-card,
+#root .report-metric,
+#root .report-event-card,
+#root .report-member-card,
+#root .report-notice,
+#root .admin-hero,
+#root .admin-form,
+#root .admin-directory-panel .admin-form,
+#root .admin-directory-summary,
+#root .admin-directory-panel .admin-member-card,
+#root .profile-overview,
+#root .profile-attendance,
+#root .profile-page .admin-form,
+#root .notification-card {
+  border: 1px solid var(--ely-border) !important;
+  background: linear-gradient(180deg, var(--ely-surface-2), var(--ely-surface)) !important;
+  box-shadow: var(--ely-shadow) !important;
+}
+
+#root .home-hero,
+#root .calendar-hero,
+#root .song-library,
+#root .report-dashboard,
+#root .admin-hero,
+#root .admin-directory-panel .admin-form {
+  border-radius: var(--ely-radius-lg) !important;
+}
+
+/* Large page containers: flat black, so inner cards provide the depth. */
+#root .song-library,
+#root .report-dashboard,
+#root .admin-directory-panel .admin-form {
+  background: var(--ely-bg-raised) !important;
+}
+
+#root .report-dashboard::before,
+#root .admin-hero::after,
+#root .song-library::before,
+#root .song-library::after {
+  display: none !important;
+}
+
+/* Nested tiles sit one step lighter than their container. */
+#root .home-week-metric,
+#root .home-quick-action,
+#root .report-metric,
+#root .report-event-card,
+#root .report-member-card,
+#root .profile-detail,
+#root .profile-attendance-stat,
+#root .admin-directory-panel .admin-member-card,
+#root .admin-member-card .member-team-field,
+#root .admin-directory-panel .admin-member-actions,
+#root .admin-directory-panel .admin-directory-search-wrap,
+#root .song-search {
+  border: 1px solid var(--ely-border) !important;
+  border-radius: var(--ely-radius) !important;
+  background: var(--ely-surface) !important;
+  box-shadow: none !important;
+}
+
+#root .home-quick-action,
+#root .home-week-metric,
+#root .report-event-card,
+#root .report-member-card,
+#root .admin-directory-panel .admin-member-card {
+  transition: border-color 160ms var(--ely-ease), transform 160ms var(--ely-ease), background-color 160ms var(--ely-ease) !important;
+}
+
+#root .home-quick-action:hover,
+#root .home-week-metric:hover,
+#root .report-event-card:hover,
+#root .report-member-card:hover,
+#root .admin-directory-panel .admin-member-card:hover {
+  border-color: var(--ely-border-strong) !important;
+  transform: translateY(-1px);
+}
+
+#root .home-scripture {
+  border: 1px solid var(--ely-border) !important;
+  border-left: 2px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: var(--ely-radius) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+/* ---------- Typography --------------------------------------------------- */
+
+#root .responsive-eyebrow,
+#root .report-hero-kicker,
+#root .song-library-intro-kicker,
+#root .admin-hero-eyebrow,
+#root .profile-section-kicker,
+#root .home-updates-eyebrow {
+  color: var(--ely-text-3) !important;
+  letter-spacing: 0.18em !important;
+}
+
+#root .report-hero-title,
+#root .responsive-page-title {
+  color: var(--ely-text) !important;
+  letter-spacing: -0.02em !important;
+}
+
+#root .report-hero-caption,
+#root .responsive-body-copy,
+#root .song-library-intro-caption,
+#root .admin-hero-caption {
+  color: var(--ely-text-2) !important;
+}
+
+#root .report-metric-label,
+#root .report-card-caption,
+#root .report-event-meta,
+#root .report-section-meta,
+#root .report-generated {
+  color: var(--ely-text-3) !important;
+}
+
+#root .report-rate,
+#root .report-card-title,
+#root .report-section-title,
+#root .report-event-title,
+#root .report-metric span:first-child {
+  color: var(--ely-text) !important;
+}
+
+/* ---------- Buttons ------------------------------------------------------ */
+
+#root .ministry-background button {
+  transition: background-color 160ms var(--ely-ease), border-color 160ms var(--ely-ease), color 160ms var(--ely-ease), transform 120ms var(--ely-ease) !important;
+}
+
+#root .ministry-background button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+#root .ministry-background button:focus-visible {
+  outline: 2px solid var(--ely-accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Secondary / icon buttons: outlined on black */
+#root .home-refresh-button,
+#root .home-updates-link,
+#root .report-refresh,
+#root .profile-refresh,
+#root .ministry-background .admin-directory-refresh {
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 10px !important;
+  background: var(--ely-surface) !important;
+  box-shadow: none !important;
+  color: var(--ely-text) !important;
+}
+
+#root .home-refresh-button:hover,
+#root .home-updates-link:hover,
+#root .report-refresh:hover,
+#root .profile-refresh:hover,
+#root .ministry-background .admin-directory-refresh:hover {
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  background: var(--ely-surface-3) !important;
+}
+
+#root .home-refresh-button svg,
+#root .report-refresh svg,
+#root .profile-refresh svg,
+#root .ministry-background .admin-directory-refresh svg,
+#root .home-updates-link svg {
+  color: var(--ely-text) !important;
+  stroke: var(--ely-text) !important;
+}
+
+#root .home-refresh-button span,
+#root .home-updates-link span,
+#root .ministry-background .admin-directory-refresh span {
+  color: var(--ely-text) !important;
+}
+
+/* Primary actions: solid white pill with black text */
+#root .auth-button,
+#root .song-main-play {
+  background: var(--ely-accent) !important;
+  color: var(--ely-on-accent) !important;
+  box-shadow: 0 8px 24px -12px rgba(255, 255, 255, 0.45) !important;
+}
+
+#root .auth-button:hover {
+  background: #e9e9e9 !important;
+  transform: translateY(-1px);
+}
+
+#root .auth-button {
+  border-radius: var(--ely-radius) !important;
+}
+
+/* ---------- Badges and pills: monochrome outline ------------------------- */
+
+#root .home-update-priority,
+#root .report-event-type,
+#root .admin-role-badge,
+#root .admin-team-badge {
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--ely-text-2) !important;
+}
+
+#root .admin-role-badge-admin {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--ely-text) !important;
+}
+
+#root .admin-role-badge *,
+#root .admin-team-badge *,
+#root .report-event-type * {
+  color: inherit !important;
+}
+
+/* ---------- Inputs ------------------------------------------------------- */
+
+#root .ministry-background input:not([type="range"]):not([type="checkbox"]),
+#root .ministry-background textarea,
+#root .ministry-background select,
+#root .auth-screen input {
+  border-color: var(--ely-border-strong) !important;
+  border-radius: 10px !important;
+  background: var(--ely-bg) !important;
+  color: var(--ely-text) !important;
+}
+
+#root .song-search input,
+#root .admin-directory-panel .admin-directory-search-wrap input {
+  border: 0 !important;
+  background: transparent !important;
+  outline: none !important;
+}
+
+#root .ministry-background input:focus,
+#root .ministry-background textarea:focus,
+#root .auth-screen input:focus {
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  outline: 3px solid rgba(255, 255, 255, 0.08) !important;
+  outline-offset: 0 !important;
+}
+
+#root input::placeholder,
+#root textarea::placeholder {
+  color: var(--ely-text-3) !important;
+}
+
+/* ---------- Calendar ----------------------------------------------------- */
+
+#root .calendar-hero {
+  overflow: hidden;
+}
+
+#root .calendar-hero-art {
+  opacity: 0.35;
+}
+
+#root .ministry-background .calendar-day {
+  border-color: var(--ely-border) !important;
+  border-radius: 10px !important;
+  background: var(--ely-surface) !important;
+  box-shadow: none !important;
+}
+
+#root .ministry-background .calendar-day:hover:not(:disabled) {
+  border-color: var(--ely-border-strong) !important;
+  background: var(--ely-surface-3) !important;
+  filter: none !important;
+}
+
+#root .ministry-background .calendar-day-today:not([aria-selected="true"]) {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+#root .ministry-background .calendar-day[aria-selected="true"] {
+  border-color: var(--ely-accent) !important;
+  background: var(--ely-accent) !important;
+  box-shadow: 0 8px 24px -10px rgba(255, 255, 255, 0.35) !important;
+}
+
+#root .ministry-background .calendar-day[aria-selected="true"] span {
+  color: var(--ely-on-accent) !important;
+}
+
+/* ---------- Songs -------------------------------------------------------- */
+
+#root .song-player-art {
+  border: 1px solid var(--ely-border-strong) !important;
+  background: radial-gradient(circle at 70% 50%, #1f1f1f, #0b0b0b 70%) !important;
+}
+
+#root .song-timeline input[type="range"] {
+  accent-color: var(--ely-accent);
+}
+
+#root .song-row-art {
+  border: 1px solid var(--ely-border) !important;
+  background: var(--ely-surface-3) !important;
+}
+
+/* ---------- Reports: data colours stay, chrome goes neutral -------------- */
+
+#root .report-notice {
+  border-left: 2px solid rgba(255, 255, 255, 0.5) !important;
+}
+
+#root .report-notice svg {
+  color: var(--ely-text-2) !important;
+  stroke: var(--ely-text-2) !important;
+}
+
+#root .report-available { color: var(--ely-yes) !important; }
+#root .report-dashboard .report-maybe { color: var(--ely-maybe) !important; }
+#root .report-unavailable { color: var(--ely-no) !important; }
+#root .report-dashboard .report-pending { color: var(--ely-text-3) !important; }
+
+#root .report-filter-row button {
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+}
+
+#root .report-filter-row button[aria-selected="true"],
+#root .report-filter-row button[aria-checked="true"] {
+  border-color: var(--ely-accent) !important;
+  background: var(--ely-accent) !important;
+}
+
+#root .report-filter-row button[aria-selected="true"] span,
+#root .report-filter-row button[aria-checked="true"] span {
+  color: var(--ely-on-accent) !important;
+}
+
+/* ---------- Admin -------------------------------------------------------- */
+
+#root .admin-directory-panel .admin-form-icon,
+#root .admin-directory-panel .admin-directory-count {
+  border: 1px solid var(--ely-border-strong) !important;
+  background: var(--ely-surface-3) !important;
+  color: var(--ely-text) !important;
+}
+
+#root .admin-directory-panel .admin-form-icon svg {
+  color: var(--ely-text) !important;
+  stroke: var(--ely-text) !important;
+}
+
+#root .admin-directory-panel .admin-directory-count * {
+  color: var(--ely-text) !important;
+}
+
+#root .admin-directory-panel .admin-member-card {
+  border-left-width: 1px !important;
+}
+
+#root .admin-directory-panel .admin-member-admin {
+  border-left: 2px solid var(--ely-accent) !important;
+}
+
+#root .admin-member-avatar,
+#root .report-member-avatar,
+#root .profile-avatar {
+  border: 1px solid var(--ely-border-strong) !important;
+  background: var(--ely-surface-3) !important;
+}
+
+#root .admin-member-avatar span,
+#root .report-member-avatar span,
+#root .profile-avatar span {
+  color: var(--ely-text) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-directory-filters .admin-role-filter {
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-directory-filters .admin-role-filter.is-active {
+  border-color: var(--ely-accent) !important;
+  background: var(--ely-accent) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-directory-filters .admin-role-filter span {
+  color: var(--ely-text-2) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-directory-filters .admin-role-filter.is-active span {
+  color: var(--ely-on-accent) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-directory-filters .admin-role-filter-count {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-directory-filters .admin-role-filter.is-active .admin-role-filter-count {
+  background: rgba(0, 0, 0, 0.12) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-card .member-team-switch .member-team-option {
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-card .member-team-switch .member-team-option.is-active {
+  border-color: var(--ely-accent) !important;
+  background: var(--ely-accent) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-card .member-team-switch .member-team-option span,
+#root .ministry-background .admin-directory-panel .admin-member-card .member-team-switch .member-team-option svg {
+  color: var(--ely-text-2) !important;
+  stroke: var(--ely-text-2) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-card .member-team-switch .member-team-option.is-active span,
+#root .ministry-background .admin-directory-panel .admin-member-card .member-team-switch .member-team-option.is-active svg {
+  color: var(--ely-on-accent) !important;
+  stroke: var(--ely-on-accent) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-actions > button {
+  border: 1px solid var(--ely-border-strong) !important;
+  border-radius: 10px !important;
+  background: var(--ely-surface-2) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-actions > button:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  background: var(--ely-surface-3) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-actions > button span,
+#root .ministry-background .admin-directory-panel .admin-member-actions > button svg {
+  color: var(--ely-text) !important;
+  stroke: var(--ely-text) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-actions > .admin-member-remove {
+  border-color: rgba(217, 128, 128, 0.35) !important;
+}
+
+#root .ministry-background .admin-directory-panel .admin-member-actions > .admin-member-remove span,
+#root .ministry-background .admin-directory-panel .admin-member-actions > .admin-member-remove svg {
+  color: var(--ely-no) !important;
+  stroke: var(--ely-no) !important;
+}
+
+/* ---------- Notifications ------------------------------------------------ */
+
+#root .notification-card-reminder,
+#root .notification-card-announcement {
+  border-left: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+#root .notification-card-reminder .notification-label,
+#root .notification-card-announcement .notification-label,
+#root .notification-card-reminder .notification-meta svg,
+#root .notification-card-announcement .notification-meta svg {
+  color: var(--ely-text-2) !important;
+  stroke: var(--ely-text-2) !important;
+}
+
+#root .notification-card.is-important {
+  border-color: rgba(216, 180, 106, 0.35) !important;
+  border-left-color: var(--ely-maybe) !important;
+}
+
+#root .notification-card.is-important .notification-label {
+  color: var(--ely-maybe) !important;
+}
+
+/* ---------- Mobile navigation ------------------------------------------- */
+
+#root .mobile-navigation {
+  border-top: 1px solid var(--ely-border) !important;
+  background: rgba(0, 0, 0, 0.82) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
+  backdrop-filter: saturate(140%) blur(18px);
+}
+
+#root .mobile-nav-sheet {
+  border: 1px solid var(--ely-border) !important;
+  background: var(--ely-surface) !important;
+}
+
+/* ---------- Auth -------------------------------------------------------- */
+
+#root .auth-screen {
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(255, 255, 255, 0.06), transparent 60%),
+    var(--ely-bg) !important;
+}
+
+#root .auth-card,
+#root .auth-feature-panel {
+  border: 1px solid var(--ely-border) !important;
+  background: linear-gradient(180deg, var(--ely-surface-2), var(--ely-surface)) !important;
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root * {
+    transition: none !important;
+  }
+}
+
+/* ---------- Fixes found in review --------------------------------------- */
+
+/* Segment fills from styles.css use !important; align them with the legend. */
+#root .report-segment-yes { background-color: var(--ely-yes) !important; }
+#root .report-segment-maybe { background-color: var(--ely-maybe) !important; }
+#root .report-segment-no { background-color: var(--ely-no) !important; }
+#root .report-segment-pending { background-color: #4a4a4a !important; }
+
+/* Decorative calendar note drifted outside its hero and over the top bar. */
+#root .calendar-hero-art {
+  display: none !important;
+}
+
+#root .calendar-page {
+  background: transparent !important;
+}
+
+/* Sign-in: the background cross peeked out above the card and a hairline
+   split the page in two. The cross inside the feature panel is kept. */
+#root .auth-screen::before,
+#root .auth-motif .auth-cross-glow {
+  display: none !important;
+}
+
+#root .auth-motif > svg {
+  display: none !important;
+}
+
+/* Profile: use the available width on desktop instead of a narrow column. */
+@media (min-width: 900px) {
+  #root .profile-page {
+    width: 100% !important;
+    max-width: 880px !important;
+    align-self: center !important;
+  }
+
+  #root .profile-attendance-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ---------- Loading + sign-in feedback ---------------------------------- */
+
+/* A simple ring spinner (replaces the rotating "activity" glyph). */
+#root .loading-spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.9;
+  animation: ely-spin 0.7s linear infinite;
+}
+
+@keyframes ely-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Keep the busy sign-in button readable instead of greyed out. */
+#root .auth-button.is-busy,
+#root .auth-button:disabled {
+  opacity: 1 !important;
+  background: #e6e6e6 !important;
+  cursor: progress !important;
+}
+
+#root .auth-message {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  border: 1px solid var(--ely-border-strong);
+  border-radius: 10px;
+  margin: 2px 0 14px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+#root .auth-message svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+#root .auth-message-error {
+  border-color: rgba(217, 128, 128, 0.4);
+  background: rgba(217, 128, 128, 0.08);
+  color: #f0b4b4;
+}
+
+#root .auth-message-info {
+  margin: 14px 0 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ely-text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .loading-spinner {
+    animation-duration: 1.6s;
+  }
+}

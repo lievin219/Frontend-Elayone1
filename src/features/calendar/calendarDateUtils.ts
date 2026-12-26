@@ -34,3 +34,34 @@ export function getCalendarCells(date: Date): Array<number | null> {
 export function startOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
+
+export function startOfDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** "Today", "Tomorrow", "In 3 days", "Yesterday", "5 days ago" */
+export function relativeDayLabel(dateString: string, now = new Date()) {
+  const days = Math.round((startOfDay(new Date(dateString)).getTime() - startOfDay(now).getTime()) / 86_400_000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days === -1) return 'Yesterday';
+  return days > 0 ? `In ${days} days` : `${-days} days ago`;
+}
+
+export function formatTime(dateString: string) {
+  return new Date(dateString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+export function formatTimeRange(event: Pick<Rehearsal, 'startsAt' | 'endsAt'>) {
+  return `${formatTime(event.startsAt)} – ${formatTime(event.endsAt)}`;
+}
+
+export function eventTypeKey(event: Pick<Rehearsal, 'eventType'>) {
+  return (event.eventType ?? 'REHEARSAL').toLowerCase().replace('_', '-');
+}
+
+export function eventTypeLabel(event: Pick<Rehearsal, 'eventType' | 'eventTypeName' | 'customEventType'>) {
+  if (event.eventType === 'CUSTOM' && event.customEventType) return event.customEventType;
+  const raw = event.eventTypeName ?? event.eventType ?? 'REHEARSAL';
+  return raw.toLowerCase().replace(/_/g, ' ').replace(/^\w/, (letter) => letter.toUpperCase());
+}

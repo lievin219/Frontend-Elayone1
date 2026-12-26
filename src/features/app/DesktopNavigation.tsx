@@ -43,10 +43,9 @@ export function DesktopNavigation() {
             accessibilityState={{ selected: active }}
           >
             <Box style={[styles.navIconWrap, styles.desktopNavIconWrap, active && styles.navIconActive]}>
-              <Icon name={navigationIcon(tab)} size={19} color={active ? '#111111' : COLORS.muted} />
+              <Icon name={navigationIcon(tab)} size={19} color={active ? COLORS.ink : COLORS.muted} />
             </Box>
             <Label style={[styles.desktopNavLabel, active && styles.navLabelActive]}>{tab}</Label>
-            {active && <Box style={styles.desktopNavIndicator} />}
           </ActionButton>
         );
       })}

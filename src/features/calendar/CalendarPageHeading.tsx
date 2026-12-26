@@ -1,5 +1,4 @@
-import { ActionButton, Box, Icon, Label, Spinner } from '../../components/WebUI';
-import { COLORS, styles } from '../../theme';
+import { Icon, Spinner } from '../../components/WebUI';
 
 type CalendarPageHeadingProps = {
   canManage: boolean;
@@ -12,20 +11,29 @@ type CalendarPageHeadingProps = {
 
 export function CalendarPageHeading({ canManage, showCreateForm, refreshing, lastCheckedAt, onRefresh, onToggleCreate }: CalendarPageHeadingProps) {
   return (
-    <>
-      <Label className="responsive-eyebrow" style={styles.calendarPageEyebrow}>ELAYONE / SCHEDULE</Label>
-      <Label className="responsive-page-title" style={styles.calendarPageTitle}>Ministry calendar</Label>
-      <Label className="responsive-body-copy" style={styles.calendarPageCaption}>{canManage ? 'Add events, choose songs, and see who can attend.' : 'See your events and reply with your availability.'}</Label>
-      {canManage && <Box style={[styles.calendarResponseHeader, styles.calendarDarkResponseHeader]}>
-        <Label style={styles.calendarResponseHeaderText}>Responses update automatically · checked {lastCheckedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Label>
-        <ActionButton style={[styles.calendarRefreshButton, styles.calendarDarkRefreshButton]} onPress={onRefresh} disabled={refreshing} accessibilityLabel="Refresh event responses">
-          {refreshing ? <Spinner size="small" color={COLORS.ink} /> : <Icon name="refresh-outline" size={17} color={COLORS.ink} />}
-        </ActionButton>
-      </Box>}
-      {canManage && <ActionButton style={[styles.addButton, styles.calendarDarkAddButton]} onPress={onToggleCreate}>
-        <Icon name={showCreateForm ? 'close' : 'add'} size={19} color="#111111" />
-        <Label style={styles.calendarDarkAddButtonText}>{showCreateForm ? 'Cancel event' : 'Add event to calendar'}</Label>
-      </ActionButton>}
-    </>
+    <header className="cal-header">
+      <div className="cal-header-copy">
+        <span className="ely-eyebrow">Elayone · Schedule</span>
+        <h1 className="ely-title">Calendar</h1>
+        <p className="ely-subtitle">
+          {canManage ? 'Plan gatherings, build setlists and see who can serve.' : 'See what is coming up and let the team know if you can serve.'}
+        </p>
+      </div>
+      {canManage && (
+        <div className="cal-header-actions">
+          <span className="cal-sync" aria-live="polite">
+            <span className="cal-sync-dot" aria-hidden="true" />
+            Live · checked {lastCheckedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </span>
+          <button type="button" className="ely-icon-btn" onClick={onRefresh} disabled={refreshing} aria-label="Refresh event responses" title="Refresh">
+            {refreshing ? <Spinner size="small" /> : <Icon name="refresh-outline" size={17} />}
+          </button>
+          <button type="button" className={`ely-btn ${showCreateForm ? 'ely-btn-ghost' : 'ely-btn-primary'}`} onClick={onToggleCreate}>
+            <Icon name={showCreateForm ? 'close' : 'add'} size={17} />
+            <span>{showCreateForm ? 'Cancel' : 'New event'}</span>
+          </button>
+        </div>
+      )}
+    </header>
   );
 }

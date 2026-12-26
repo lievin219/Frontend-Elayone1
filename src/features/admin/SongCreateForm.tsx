@@ -12,10 +12,9 @@ export function SongCreateForm(props: Props) {
   const input = useRef<HTMLInputElement>(null);
   const form = useAdminSongForm(props.onAdded, props.setNotice, props.setBusy);
   return <>
-    <Label style={styles.adminFormSubheading}>Add a new song</Label>
     <Label className="song-create-help">Audio is optional. Save the song details now and add a preview link or audio file whenever one is available.</Label>
-    <Field label="SONG TITLE" value={form.title} onChangeText={form.setTitle} placeholder="Elayone Music only" />
-    <Field label="KEY" value={form.key} onChangeText={form.setKey} placeholder="Praise or Worship" />
+    <Field label="SONG TITLE" value={form.title} onChangeText={form.setTitle} placeholder="e.g. Way Maker" />
+    <Field label="KEY" value={form.key} onChangeText={form.setKey} placeholder="e.g. E or G#m" />
     <input ref={input} type="file" accept="audio/mpeg,audio/mp3,video/mp4,audio/mp4" hidden onChange={(e) => {
       const file = e.currentTarget.files?.[0];
       if (file) { form.setMedia(file); form.setPreview(''); props.setNotice(null); }

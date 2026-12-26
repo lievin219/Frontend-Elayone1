@@ -17,6 +17,7 @@ export function AnnouncementManagement({ announcements, onDeleted, setNotice }: 
 
 function AnnouncementRow({ item, onDeleted, setNotice }: { item: AnnouncementItem; onDeleted: (id: string) => void; setNotice: NoticeSetter }) {
   async function remove() {
+    if (!window.confirm(`Delete the update “${item.title}”? Members will no longer see it.`)) return;
     try {
       await deleteAnnouncement(choirId, item.id);
       onDeleted(item.id); setNotice({ type: 'success', text: 'Announcement deleted.' });
@@ -24,7 +25,7 @@ function AnnouncementRow({ item, onDeleted, setNotice }: { item: AnnouncementIte
       setNotice({ type: 'error', text: error instanceof Error ? error.message : 'Could not delete this announcement.' });
     }
   }
-  return <Box style={styles.adminAnnouncementRow}>
+  return <Box className="adm-list-row" style={styles.adminAnnouncementRow}>
     <Box style={{ flex: 1 }}><Label style={styles.adminAnnouncementTitle}>{item.title}</Label>
       <Label style={styles.adminAnnouncementMeta}>{item.authorName ?? 'Elayone team'} · {new Date(item.createdAt).toLocaleDateString()}</Label></Box>
     <ActionButton style={styles.removeIconButton} onPress={remove} accessibilityLabel={`Delete ${item.title}`}>

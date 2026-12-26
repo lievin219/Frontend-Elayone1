@@ -1,11 +1,10 @@
-import { Box, Icon, Label } from '../../components/WebUI';
-import { styles } from '../../theme';
+import { Icon } from '../../components/WebUI';
 
 export function CalendarEmpty({ text }: { text: string }) {
   return (
-    <Box style={styles.calendarDarkEmpty}>
-      <Icon name="calendar-outline" size={21} color="#b7b7b7" />
-      <Label style={styles.calendarDarkEmptyText}>{text}</Label>
-    </Box>
+    <div className="cal-empty">
+      <span className="cal-empty-icon"><Icon name="calendar-outline" size={20} /></span>
+      <p>{text}</p>
+    </div>
   );
 }

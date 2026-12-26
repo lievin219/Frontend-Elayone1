@@ -1,26 +1,37 @@
-import { ActionButton, Box, Label, Spinner } from '../../components/WebUI';
-import { styles } from '../../theme';
+import { Icon, Spinner } from '../../components/WebUI';
 import type { CalendarEventCardProps } from './calendarTypes';
 
 const options = [
-  { value: 'YES', label: 'I am available' },
-  { value: 'MAYBE', label: 'I am unsure' },
-  { value: 'NO', label: 'I am unavailable' },
+  { value: 'YES', label: 'I’m available', icon: 'checkmark' },
+  { value: 'MAYBE', label: 'Not sure', icon: 'help-circle-outline' },
+  { value: 'NO', label: 'Can’t make it', icon: 'close' },
 ] as const;
 
 export function MemberAvailabilityButtons({ event, response, busy, onRespond }: Pick<CalendarEventCardProps, 'event' | 'response' | 'busy' | 'onRespond'>) {
   return (
-    <>
-      <Label style={[styles.calendarPrompt, styles.calendarDarkPrompt]}>
-        {event.invitationOnly ? 'You have been invited. Choose your availability:' : 'Choose your availability for this event:'}
-      </Label>
-      <Box style={styles.calendarResponseButtons}>
-        {options.map((option) => <ActionButton key={option.value} disabled={busy} style={[styles.calendarResponseButton, styles.calendarDarkResponseButton, response === option.value && styles.calendarDarkResponseButtonActive]} onPress={() => onRespond(option.value)}>
-          {busy && response === option.value
-            ? <Spinner size="small" color="#111111" />
-            : <Label style={[styles.calendarResponseText, styles.calendarDarkResponseText, response === option.value && styles.calendarDarkResponseTextActive]}>{option.label}</Label>}
-        </ActionButton>)}
-      </Box>
-    </>
+    <section className="cal-attendance">
+      <header className="cal-block-head">
+        <span className="cal-block-title">{event.invitationOnly ? 'You’re invited' : 'Can you serve?'}</span>
+      </header>
+      <div className="cal-rsvp" role="radiogroup" aria-label="Your availability">
+        {options.map((option) => {
+          const active = response === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={busy}
+              className={`cal-rsvp-btn is-${option.value.toLowerCase()}${active ? ' is-active' : ''}`}
+              onClick={() => onRespond(option.value)}
+            >
+              {busy && active ? <Spinner size="small" /> : <Icon name={option.icon} size={15} />}
+              <span>{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }

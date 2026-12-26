@@ -1,49 +1,39 @@
-import { ActionButton, Box, Label } from '../../components/WebUI';
 import type { AttendanceSummary } from '../../api';
-import { COLORS, styles } from '../../theme';
+import { Icon } from '../../components/WebUI';
+import type { Tab } from '../../types';
 
 type HomeWeeklySummaryProps = {
   upcomingRehearsalCount: number;
   attendanceSummary: AttendanceSummary;
   songCount: number;
-  onOpenCalendar: () => void;
+  onOpenTab: (tab: Tab) => void;
 };
 
-export function HomeWeeklySummary({
-  upcomingRehearsalCount, attendanceSummary, songCount, onOpenCalendar,
-}: HomeWeeklySummaryProps) {
+export function HomeWeeklySummary({ upcomingRehearsalCount, attendanceSummary, songCount, onOpenTab }: HomeWeeklySummaryProps) {
   return (
-    <>
-      <Box className="home-section-header" style={styles.sectionHeader}>
-        <Box>
-          <Label className="responsive-section-title" style={styles.sectionTitle}>This week</Label>
-          <Label className="responsive-body-copy" style={styles.sectionCaption}>Your week at a glance</Label>
-        </Box>
-        <ActionButton onPress={onOpenCalendar}><Label style={styles.seeAll}>See all</Label></ActionButton>
-      </Box>
-      <Box className="home-week-grid" style={styles.weekGrid}>
-        <WeeklyMetric number={String(upcomingRehearsalCount).padStart(2, '0')}
-          label="UPCOMING EVENTS" foot="upcoming" />
-        <WeeklyMetric number={String(attendanceSummary.rate)} label="ATTENDANCE"
-          foot={`${attendanceSummary.total} responses`} color={COLORS.olive} percent />
-        <WeeklyMetric number={String(songCount).padStart(2, '0')} label="SONGS"
-          foot="in the library" color={COLORS.clay} />
-      </Box>
-    </>
+    <section className="home-stats" aria-label="At a glance">
+      <StatCard icon="calendar-outline" value={String(upcomingRehearsalCount)} label="Upcoming events" foot="On the calendar" onPress={() => onOpenTab('Calendar')} />
+      <StatCard icon="stats-chart-outline" value={`${attendanceSummary.rate}`} unit="%" label="Response rate" foot={`${attendanceSummary.total} response${attendanceSummary.total === 1 ? '' : 's'}`} progress={attendanceSummary.rate} onPress={() => onOpenTab('Reports')} />
+      <StatCard icon="musical-notes-outline" value={String(songCount)} label="Songs" foot="In the library" onPress={() => onOpenTab('Songs')} />
+    </section>
   );
 }
 
-function WeeklyMetric({ number, label, foot, color, percent = false }: {
-  number: string; label: string; foot: string; color?: string; percent?: boolean;
+function StatCard({ icon, value, unit, label, foot, progress, onPress }: {
+  icon: string; value: string; unit?: string; label: string; foot: string; progress?: number; onPress: () => void;
 }) {
   return (
-    <Box className="home-week-metric" style={styles.weekMetric}>
-      <Label style={styles.metricNumber}>
-        {number}{percent && <Label style={styles.metricPercent}>%</Label>}
-      </Label>
-      <Label className="responsive-eyebrow" style={styles.metricLabel}>{label}</Label>
-      <Box style={[styles.metricRule, color ? { backgroundColor: color } : undefined]} />
-      <Label className="metric-foot" style={styles.metricFoot}>{foot}</Label>
-    </Box>
+    <button type="button" className="home-stat" onClick={onPress}>
+      <span className="home-stat-top">
+        <span className="home-stat-icon"><Icon name={icon} size={17} /></span>
+        <Icon name="arrow-forward" size={14} />
+      </span>
+      <span className="home-stat-value">{value}{unit && <small>{unit}</small>}</span>
+      <span className="home-stat-label">{label}</span>
+      {progress !== undefined
+        ? <span className="home-stat-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} /></span>
+        : <span className="home-stat-foot">{foot}</span>}
+      {progress !== undefined && <span className="home-stat-foot">{foot}</span>}
+    </button>
   );
 }

@@ -1,21 +1,37 @@
-import { Box, Icon, Label } from '../../components/WebUI';
-import { COLORS, styles } from '../../theme';
 import type { CalendarEventCardProps } from './calendarTypes';
 import { EventInviteeList } from './EventInviteeList';
 
+const SEGMENTS = [
+  { key: 'YES', label: 'Available' },
+  { key: 'MAYBE', label: 'Maybe' },
+  { key: 'NO', label: 'Unavailable' },
+  { key: 'PENDING', label: 'No reply' },
+] as const;
+
 export function EventAttendanceSummary({ event }: Pick<CalendarEventCardProps, 'event'>) {
   const invitees = event.invitees ?? [];
-  const yes = invitees.filter((member) => member.status === 'YES').length;
-  const no = invitees.filter((member) => member.status === 'NO').length;
-  const awaiting = invitees.filter((member) => member.status === 'PENDING' || member.status === 'MAYBE').length;
-  const summary = event.invitees ? `${yes} accepted · ${no} declined · ${awaiting} awaiting` : `${event.confirmedCount ?? 0} accepted`;
+  if (!invitees.length) {
+    return (
+      <section className="cal-attendance">
+        <header className="cal-block-head"><span className="cal-block-title">Responses</span></header>
+        <p className="cal-attendance-total"><strong>{event.confirmedCount ?? 0}</strong> confirmed</p>
+      </section>
+    );
+  }
+  const counts = Object.fromEntries(SEGMENTS.map(({ key }) => [key, invitees.filter((member) => member.status === key).length])) as Record<typeof SEGMENTS[number]['key'], number>;
   return (
-    <>
-      <Box style={[styles.calendarAdminSummary, styles.calendarDarkAdminSummary]}>
-        <Icon name="people-outline" size={15} color={COLORS.muted} />
-        <Label style={[styles.calendarAdminSummaryText, styles.calendarDarkAdminSummaryText]}>{summary}</Label>
-      </Box>
-      {invitees.length > 0 && <EventInviteeList invitees={invitees} />}
-    </>
+    <section className="cal-attendance">
+      <header className="cal-block-head">
+        <span className="cal-block-title">Responses</span>
+        <span className="cal-attendance-ratio">{counts.YES}/{invitees.length} serving</span>
+      </header>
+      <div className="cal-attendance-bar" role="img" aria-label={SEGMENTS.map(({ key, label }) => `${counts[key]} ${label}`).join(', ')}>
+        {SEGMENTS.map(({ key }) => counts[key] > 0 && <span key={key} className={`is-${key.toLowerCase()}`} style={{ flexGrow: counts[key] }} />)}
+      </div>
+      <ul className="cal-attendance-legend">
+        {SEGMENTS.map(({ key, label }) => <li key={key} className={`is-${key.toLowerCase()}`}><i aria-hidden="true" />{label}<strong>{counts[key]}</strong></li>)}
+      </ul>
+      <EventInviteeList invitees={invitees} />
+    </section>
   );
 }

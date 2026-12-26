@@ -16,6 +16,7 @@ export function SongLibrary({ songs: songList }: { songs: SongItem[] }) {
   const [playbackTime, setPlaybackTime] = useState(0);
   const [playbackDuration, setPlaybackDuration] = useState(0);
   const [songQuery, setSongQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const soundRefs = useRef(new Map<string, HTMLAudioElement>());
   const playingSongKeysRef = useRef(new Set<string>());
   const activeSongRef = useRef<string | null>(null);
@@ -92,36 +93,39 @@ export function SongLibrary({ songs: songList }: { songs: SongItem[] }) {
   const featuredSong = songList[0] ?? null;
   const currentSong = songList.find((song) => (song.id ?? song.title) === activeSong) ?? null;
   const playerSong = currentSong ?? featuredSong;
+  const statuses = Array.from(new Set(songList.map((song) => statusLabel(song.status))));
   const filteredSongs = songList.filter((song) => {
+    if (statusFilter !== 'ALL' && statusLabel(song.status) !== statusFilter) return false;
     const q = songQuery.trim().toLowerCase();
     if (!q) return true;
     return `${song.title} ${song.key ?? ''} ${song.status}`.toLowerCase().includes(q);
   });
   return (
     <Box className="song-library">
-        <Box className="song-library-intro">
-          <Box className="song-library-intro-mark">
-            <Icon name="audio-lines-outline" size={23} color="#dedede" />
-          </Box>
-          <Box className="song-library-intro-copy">
-            <Label className="song-library-intro-kicker">ELAYONE · GOSPEL MUSIC MINISTRY</Label>
-            <Label className="song-library-intro-title">Song library</Label>
-            <Label className="song-library-intro-caption">
-              Search songs, check their key, and listen to a preview.
-            </Label>
-          </Box>
-          <Box className="song-library-note" aria-hidden="true">
-            <Icon name="musical-notes-outline" size={66} color="#ffffff" />
-          </Box>
-        </Box>
-          <Box className="song-library-summary">
-            <Label>{songList.length} {songList.length === 1 ? 'SONG' : 'SONGS'} IN YOUR LIBRARY</Label>
-            <Label>{playingSongKeys.length}/2 PREVIEWS PLAYING</Label>
-          </Box>
+        <header className="songs-header">
+          <div>
+            <span className="ely-eyebrow">Elayone · Music</span>
+            <h1 className="ely-title">Song library</h1>
+            <p className="ely-subtitle">Search songs, check their key and listen to a preview before rehearsal.</p>
+          </div>
+          <div className="songs-stats">
+            <span><strong>{songList.length}</strong> {songList.length === 1 ? 'song' : 'songs'}</span>
+            {statuses.map((status) => <span key={status} className={`songs-stat is-${statusTone(status)}`}><i aria-hidden="true" /><strong>{songList.filter((song) => statusLabel(song.status) === status).length}</strong> {status}</span>)}
+          </div>
+        </header>
+        <div className="songs-toolbar">
           <Box className="song-search" style={styles.songSearchWrap}>
             <Icon name="search-outline" size={18} color={COLORS.muted} />
-            <TextField value={songQuery} onChangeText={setSongQuery} placeholder="Search songs, key, or status" placeholderTextColor={COLORS.muted} style={styles.songSearchInput} />
+            <TextField value={songQuery} onChangeText={setSongQuery} placeholder="Search by title, key or status" placeholderTextColor={COLORS.muted} style={styles.songSearchInput} accessibilityLabel="Search songs" />
           </Box>
+          {statuses.length > 1 && <div className="adm-filters" role="group" aria-label="Filter songs by status">
+            {['ALL', ...statuses].map((status) => (
+              <button key={status} type="button" className={`adm-filter${statusFilter === status ? ' is-active' : ''}`} aria-pressed={statusFilter === status} onClick={() => setStatusFilter(status)}>
+                {status === 'ALL' ? 'All' : status}
+              </button>
+            ))}
+          </div>}
+        </div>
           {playerSong && (
             <Box className="song-player">
               <Box className="song-player-art" aria-hidden="true">
@@ -132,7 +136,7 @@ export function SongLibrary({ songs: songList }: { songs: SongItem[] }) {
               <Box className="song-player-details">
                 <Label className="song-player-eyebrow">{playingSongKeys.includes(activeSong ?? '') ? 'NOW PLAYING' : activeSong ? 'PAUSED' : 'A SONG FOR THE JOURNEY'}</Label>
                 <Label className="song-player-title">{playerSong.title}</Label>
-                <Label className="song-player-meta">{playerSong.key ?? 'Key not set'} <span>·</span> {playerSong.status}</Label>
+                <Label className="song-player-meta">Key {playerSong.key ?? 'not set'} <span>·</span> {statusLabel(playerSong.status)}</Label>
                 <Box className={`song-waveform${playingSongKeys.includes(activeSong ?? '') ? ' is-playing' : ''}`} aria-hidden="true">
                   {Array.from({ length: 18 }, (_, index) => <span key={index} />)}
                 </Box>
@@ -171,12 +175,12 @@ export function SongLibrary({ songs: songList }: { songs: SongItem[] }) {
           )}
           <Box className="song-list-heading">
             <Label>IN THE LIBRARY</Label>
-            <Label>{songList.length} {songList.length === 1 ? 'SONG' : 'SONGS'}</Label>
+            <Label>{filteredSongs.length === songList.length ? `${songList.length} ${songList.length === 1 ? 'SONG' : 'SONGS'}` : `${filteredSongs.length} OF ${songList.length}`}</Label>
           </Box>
           {filteredSongs.length === 0 ? (
             <Box style={styles.emptyState}>
               <Label style={styles.emptyStateTitle}>No songs found</Label>
-              <Label style={styles.emptyStateText}>Try a different title, key, or status.</Label>
+              <Label style={styles.emptyStateText}>Try a different title, key or status.</Label>
             </Box>
           ) : filteredSongs.map((song) => (
             <Box key={song.title + (song.id ?? '')} className={`song-row${playingSongKeys.includes(song.id ?? song.title) ? ' is-active' : ''}`}>
@@ -186,7 +190,11 @@ export function SongLibrary({ songs: songList }: { songs: SongItem[] }) {
                 </Box>
                 <Box className="song-row-info">
                   <Label className="song-title">{song.title}</Label>
-                  <Label className="song-meta">{song.key ?? 'No key'} <span>·</span> {song.status}</Label>
+                  <span className="songs-row-tags">
+                    <span className="cal-setlist-key" title="Key">{song.key ?? '—'}</span>
+                    <span className={`songs-status is-${statusTone(song.status)}`}>{statusLabel(song.status)}</span>
+                    {song.notes && <span className="songs-note">{song.notes}</span>}
+                  </span>
                 </Box>
               </Box>
               <ActionButton onPress={() => toggleSong(song)} accessibilityLabel={`${playingSongKeys.includes(song.id ?? song.title) ? 'Pause' : 'Play'} ${song.title}`}>
@@ -196,4 +204,20 @@ export function SongLibrary({ songs: songList }: { songs: SongItem[] }) {
           ))}
     </Box>
   );
+}
+
+/** Status values vary (READY, LEARN, LEARNING, NEW); show them in friendly words. */
+function statusLabel(status: string) {
+  const value = status.toUpperCase();
+  if (value === 'READY') return 'Ready';
+  if (value === 'LEARN' || value === 'LEARNING') return 'Learning';
+  if (value === 'NEW') return 'New';
+  return value.charAt(0) + value.slice(1).toLowerCase();
+}
+
+function statusTone(status: string) {
+  const value = status.toUpperCase();
+  if (value === 'READY') return 'ready';
+  if (value === 'LEARN' || value === 'LEARNING') return 'learning';
+  return 'new';
 }
